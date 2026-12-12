@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>eFootball Stats Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#0a0e14;--s:#111823;--s2:#182232;--bd:#1f2a3a;--tx:#e6edf5;--mu:#7d8ba1;--g:#22c55e;--a:#3b82f6;--r:#ef4444}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:manipulation;overscroll-behavior:none}
+body{padding-top:env(safe-area-inset-top);padding-bottom:calc(58px + env(safe-area-inset-bottom))}
+button,input,textarea{font:inherit;color:inherit}
+button{background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:0 12px;height:40px;cursor:pointer;user-select:none}
+button:disabled{opacity:.35}
+button:active:not(:disabled){filter:brightness(1.4)}
+input,textarea{background:var(--s);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:130px;resize:vertical}
+main{max-width:640px;margin:0 auto;padding:0 10px 12px}
+h2{font-size:17px;margin:16px 0 8px}
+.mu{color:var(--mu)}
+.bar{position:sticky;top:env(safe-area-inset-top);z-index:5;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--bd)}
+.st{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.st b{font-size:17px}.st span{color:var(--mu)}
+.btns{display:flex;gap:6px}
+.btns button{flex:1;font-size:14px;padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btns .go{border-color:var(--g);color:var(--g)}
+.btns .fin{background:var(--g);color:#04130a;border-color:var(--g);font-weight:700}
+.btns .x{flex:0 0 40px;color:var(--r)}
+.hd,.row{display:grid;grid-template-columns:1fr 72px 72px;gap:8px;align-items:center}
+.hd{color:var(--mu);font-size:13px;padding:8px 2px 4px}
+.hd span:nth-child(n+2){text-align:center}
+.row{padding:4px 0;border-bottom:1px solid var(--bd)}
+.row .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;padding-left:2px}
+.pb{height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0}
+.pb b{font-size:22px;font-variant-numeric:tabular-nums}.pb i{font-style:normal;font-size:12px;opacity:.8}
+.pb.g{background:rgba(34,197,94,.14);border-color:var(--g);color:var(--g)}
+.pb.a{background:rgba(59,130,246,.14);border-color:var(--a);color:var(--a)}
+.pb.g:active{background:var(--g);color:#000}.pb.a:active{background:var(--a);color:#fff}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--s);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom);z-index:9}
+nav button{flex:1;height:56px;border:0;border-radius:0;background:none;color:var(--mu);font-weight:600}
+nav button.on{color:var(--tx);box-shadow:inset 0 3px 0 var(--g)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px 4px;text-align:center;border-bottom:1px solid var(--bd);font-variant-numeric:tabular-nums}
+th{color:var(--mu);font-size:13px;font-weight:600}
+td:nth-child(2),th:nth-child(2){text-align:left}
+td.g{color:var(--g);font-weight:700}td.a{color:var(--a);font-weight:700}
+.rk{color:var(--mu);width:34px}
+.seg{display:flex;gap:6px;margin:10px 0}
+.seg button{flex:1;height:36px}.seg button.on{border-color:var(--tx)}
+.seg button.on.g{border-color:var(--g);color:var(--g)}.seg button.on.a{border-color:var(--a);color:var(--a)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.card{background:var(--s);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}
+.card b{display:block;font-size:22px}.card span{color:var(--mu);font-size:12px}
+.mi{display:flex;justify-content:space-between;align-items:center;width:100%;height:54px;margin-bottom:6px;text-align:left}
+.mi small{color:var(--mu);display:block}
+.mi .s{font-weight:700}.mi .s em{font-style:normal;color:var(--g)}.mi .s u{text-decoration:none;color:var(--a)}
+.pr{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--bd)}
+.pr span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr button{height:36px}.pr .d{color:var(--r)}
+.f{display:flex;gap:6px}.f button{flex:0 0 auto}
+.p{margin-top:8px}
+.msg{margin-top:8px;color:var(--g)}
+.dim{color:var(--mu);font-weight:400}
+.empty{text-align:center;color:var(--mu);padding:40px 10px}
+#toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--tx);color:#000;padding:10px 16px;border-radius:20px;font-weight:600;z-index:20;display:none;max-width:90%}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav">
+<button data-t="live">Live Match</button>
+<button data-t="board">Leaderboard</button>
+<button data-t="players">Players</button>
+</nav>
+<div id="toast"></div>
+<script>
+'use strict';
+let S={players:[],live:null,matches:[]},db=null,tab='live',sort='ga',view=null,busy=false,bulkMsg='';
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const fmt=d=>new Date(d).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});
+
+/* ---------- storage (IndexedDB) ---------- */
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('efootball-tracker',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function load(){return new Promise(res=>{try{const q=db.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}})}
+function save(){try{db.transaction('kv','readwrite').objectStore('kv').put(JSON.parse(JSON.stringify(S)),'state')}catch(e){toast('Could not save!')}}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',1800)}
+
+/* ---------- helpers ---------- */
+function nm(id){const p=S.players.find(p=>p.id===id);if(p)return p.name;if(S.live&&S.live.names&&S.live.names[id])return S.live.names[id];for(const m of S.matches){const r=m.players.find(r=>r.id===id);if(r)return r.name}return '?'}
+function totals(){const m=new Map();S.players.forEach(p=>m.set(p.id,{id:p.id,name:p.name,g:0,a:0,del:false}));
+ S.matches.forEach(x=>x.players.forEach(r=>{let t=m.get(r.id);if(!t){t={id:r.id,name:r.name,g:0,a:0,del:true};m.set(r.id,t)}t.g+=r.g;t.a+=r.a}));return[...m.values()]}
+function startMatch(){if(!S.live){S.live={id:uid(),start:new Date().toISOString(),stats:{},log:[],names:{}}}}
+
+/* ---------- live match actions ---------- */
+function tap(id,t){startMatch();const s=S.live.stats[id]||(S.live.stats[id]={g:0,a:0});s[t]++;S.live.log.push([id,t]);save();render()}
+function undo(){const L=S.live;if(!L||!L.log.length)return;const[id,t]=L.log.pop();const s=L.stats[id];if(s){s[t]=Math.max(0,s[t]-1);if(!s.g&&!s.a)delete L.stats[id]}save();render()}
+function finish(){
+ if(!S.live||busy)return;
+ const L=S.live;let g=0,a=0;for(const k in L.stats){g+=L.stats[k].g;a+=L.stats[k].a}
+ if(!confirm('Finish Match #'+(S.matches.length+1)+'?\n'+g+' goals, '+a+' assists will be added to career totals.'))return;
+ busy=true;
+ if(!S.matches.some(m=>m.id===L.id)){
+  const rows=[];for(const k in L.stats){const s=L.stats[k];if(s.g||s.a)rows.push({id:k,name:nm(k),g:s.g,a:s.a})}
+  S.matches.push({id:L.id,no:S.matches.length+1,date:new Date().toISOString(),players:rows});
+ }
+ S.live=null;save();busy=false;render();toast('Match saved')
+}
+function discard(){if(S.live&&confirm('Discard this live match? Its stats will be lost.')){S.live=null;save();render()}}
+
+/* ---------- players ---------- */
+function addNames(list){
+ const have=new Set(S.players.map(p=>p.name.toLowerCase()));let add=0,skip=0;
+ for(let raw of list){const n=raw.trim().replace(/\s+/g,' ');if(!n)continue;const k=n.toLowerCase();
+  if(have.has(k)){skip++;continue}have.add(k);S.players.push({id:uid(),name:n});add++}
+ if(add)save();return{add,skip}
+}
+function rename(id){const p=S.players.find(p=>p.id===id);if(!p)return;const n=(prompt('Edit player name',p.name)||'').trim().replace(/\s+/g,' ');
+ if(!n||n===p.name)return;if(S.players.some(q=>q.id!==id&&q.name.toLowerCase()===n.toLowerCase())){toast('Name already exists');return}
+ p.name=n;save();render()}
+function del(id){const p=S.players.find(p=>p.id===id);if(!p||!confirm('Delete '+p.name+'?\nTheir past match stats are kept.'))return;
+ if(S.live&&S.live.stats[id])S.live.names[id]=p.name;
+ S.players=S.players.filter(q=>q.id!==id);save();render()}
+
+/* ---------- backup ---------- */
+async function exportJSON(){
+ const txt=JSON.stringify({app:'efootball-tracker',version:1,exported:new Date().toISOString(),state:S},null,1),name='efootball-universe-'+new Date().toISOString().slice(0,10)+'.json';
+ const P=window.Capacitor&&window.Capacitor.Plugins;
+ if(P&&P.Filesystem&&P.Share){
+  try{const r=await P.Filesystem.writeFile({path:name,data:txt,directory:'CACHE',encoding:'utf8'});await P.Share.share({title:name,url:r.uri,dialogTitle:'Save backup'});return}
+  catch(e){if(/cancel/i.test(String(e&&e.message||e)))return;alert('Export failed: '+(e&&e.message||e));return}
+ }
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function importJSON(file){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result),st=d.state||d;
+ if(!Array.isArray(st.players)||!Array.isArray(st.matches))throw 0;
+ if(!confirm('Replace ALL current data with this backup ('+st.players.length+' players, '+st.matches.length+' matches)?'))return;
+ S={players:st.players,matches:st.matches,live:st.live||null};save();view=null;render();toast('Backup imported')}catch(e){alert('Invalid backup file.')}};r.readAsText(file)}
+
+/* ---------- views ---------- */
+function vLive(){
+ const L=S.live,n=S.matches.length+1;let g=0,a=0;if(L)for(const k in L.stats){g+=L.stats[k].g;a+=L.stats[k].a}
+ const last=L&&L.log.length?L.log[L.log.length-1]:null;
+ let h=`<div class="bar"><div class="st"><b>${L?'Match #'+n+' · LIVE':'Ready for Match #'+n}</b><span>${L?g+' G · '+a+' A':'Tap G/A or Start'}</span></div>
+ <div class="btns"><button class="go" data-a="start" ${L?'disabled':''}>Start</button>
+ <button data-a="undo" ${last?'':'disabled'}>Undo${last?' '+esc(nm(last[0]))+' '+last[1].toUpperCase():''}</button>
+ <button class="fin" data-a="finish" ${L?'':'disabled'}>Finish</button>
+ <button class="x" data-a="discard" ${L?'':'disabled'} aria-label="Discard match">✕</button></div></div>`;
+ if(!S.players.length)return h+'<div class="empty">No players yet.<br>Add them in the Players tab.</div>';
+ h+='<div class="hd"><span>Player</span><span>G</span><span>A</span></div>';
+ for(const p of S.players){const s=L&&L.stats[p.id]||{g:0,a:0};
+  h+=`<div class="row"><div class="n">${esc(p.name)}</div><button class="pb g" data-a="g" data-id="${p.id}"><b>${s.g}</b><i>+G</i></button><button class="pb a" data-a="a" data-id="${p.id}"><b>${s.a}</b><i>+A</i></button></div>`}
+ return h
+}
+function vBoard(){
+ if(view==='history')return vHistory();
+ if(view)return vMatch(view);
+ const t=totals(),c={ga:(x,y)=>(y.g+y.a)-(x.g+x.a)||y.g-x.g,g:(x,y)=>y.g-x.g||y.a-x.a,a:(x,y)=>y.a-x.a||y.g-x.g};
+ t.sort((x,y)=>c[sort](x,y)||x.name.localeCompare(y.name));
+ let G=0,A=0;t.forEach(x=>{G+=x.g;A+=x.a});
+ let h=`<h2>Leaderboard</h2><div class="cards"><div class="card"><b>${S.matches.length}</b><span>Matches</span></div><div class="card"><b style="color:var(--g)">${G}</b><span>Goals</span></div><div class="card"><b style="color:var(--a)">${A}</b><span>Assists</span></div></div>
+ <div class="seg"><button data-sort="ga" class="${sort==='ga'?'on':''}">G+A</button><button data-sort="g" class="g ${sort==='g'?'on':''}">Goals</button><button data-sort="a" class="a ${sort==='a'?'on':''}">Assists</button></div>`;
+ h+='<table><tr><th class="rk">Rank</th><th>Player</th><th>G</th><th>A</th><th>G+A</th></tr>';
+ t.forEach((x,i)=>{h+=`<tr><td class="rk">${i+1}</td><td>${esc(x.name)}${x.del?' <span class="dim">(removed)</span>':''}</td><td class="g">${x.g}</td><td class="a">${x.a}</td><td><b>${x.g+x.a}</b></td></tr>`});
+ h+='</table>';if(!t.length)h+='<div class="empty">No players yet.</div>';
+ return h+`<div class="p"><button style="width:100%" data-a="history">Match history (${S.matches.length})</button></div>`
+}
+function vHistory(){
+ let h='<h2>Match history</h2><button data-a="back" style="margin-bottom:10px">← Leaderboard</button>';
+ if(!S.matches.length)return h+'<div class="empty">No completed matches yet.</div>';
+ for(const m of [...S.matches].reverse()){const g=m.players.reduce((s,r)=>s+r.g,0),a=m.players.reduce((s,r)=>s+r.a,0);
+  h+=`<button class="mi" data-a="match" data-id="${m.id}"><div><b>Match #${m.no}</b><small>${fmt(m.date)}</small></div><div class="s"><em>${g} G</em> · <u>${a} A</u></div></button>`}
+ return h
+}
+function vMatch(id){
+ const m=S.matches.find(x=>x.id===id);if(!m){view='history';return vHistory()}
+ const rows=[...m.players].sort((x,y)=>(y.g+y.a)-(x.g+x.a)||y.g-x.g);
+ const g=rows.reduce((s,r)=>s+r.g,0),a=rows.reduce((s,r)=>s+r.a,0),top=rows[0];
+ let h=`<h2>Match #${m.no}</h2><div class="mu">${fmt(m.date)}</div><button data-a="history" style="margin:10px 0">← History</button>
+ <div class="cards"><div class="card"><b style="color:var(--g)">${g}</b><span>Goals</span></div><div class="card"><b style="color:var(--a)">${a}</b><span>Assists</span></div><div class="card"><b>${rows.length}</b><span>Players involved</span></div></div>`;
+ if(top)h+=`<div class="mu" style="margin-bottom:6px">Top contributor: <b style="color:var(--tx)">${esc(top.name)}</b> (${top.g} G, ${top.a} A)</div>`;
+ h+='<table><tr><th>#</th><th>Player</th><th>G</th><th>A</th><th>G+A</th></tr>';
+ rows.forEach((r,i)=>{h+=`<tr><td class="rk">${i+1}</td><td>${esc(r.name)}</td><td class="g">${r.g}</td><td class="a">${r.a}</td><td><b>${r.g+r.a}</b></td></tr>`});
+ h+='</table>';if(!rows.length)h+='<div class="empty">No goals or assists recorded.</div>';
+ return h
+}
+function vPlayers(){
+ let h=`<h2>Add player</h2><div class="f"><input id="np" placeholder="Player name" autocomplete="off"><button data-a="add" class="go" style="border-color:var(--g);color:var(--g)">Add</button></div>
+ <h2>Bulk add players</h2><textarea id="bulk" placeholder="Paste one name per line"></textarea>
+ <div class="p"><button data-a="bulk" style="width:100%;border-color:var(--g);color:var(--g)">Import</button></div>${bulkMsg?`<div class="msg">${esc(bulkMsg)}</div>`:''}
+ <h2>Players (${S.players.length})</h2>`;
+ for(const p of S.players)h+=`<div class="pr"><span>${esc(p.name)}</span><button data-a="edit" data-id="${p.id}">Edit</button><button class="d" data-a="del" data-id="${p.id}">Delete</button></div>`;
+ h+=`<h2>Backup</h2><div class="f"><button data-a="export" style="flex:1">Export JSON</button><button data-a="import" style="flex:1">Import JSON</button></div><input type="file" id="file" accept="application/json,.json" hidden>`;
+ return h
+}
+function render(){
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+ const y=window.scrollY,np=$('#np')&&$('#np').value;
+ app.innerHTML=tab==='live'?vLive():tab==='board'?vBoard():vPlayers();
+ if(np&&$('#np'))$('#np').value=np;
+ if(tab==='live')window.scrollTo(0,y)
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const n=e.target.closest('#nav button');if(n){tab=n.dataset.t;view=null;bulkMsg='';render();window.scrollTo(0,0);return}
+ const s=e.target.closest('[data-sort]');if(s){sort=s.dataset.sort;render();return}
+ const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,id=b.dataset.id;
+ switch(a){
+  case'g':case'a':tap(id,a);break;
+  case'start':startMatch();save();render();break;
+  case'undo':undo();break;
+  case'finish':finish();break;
+  case'discard':discard();break;
+  case'history':view='history';render();window.scrollTo(0,0);break;
+  case'back':view=null;render();break;
+  case'match':view=id;render();window.scrollTo(0,0);break;
+  case'add':{const i=$('#np'),r=addNames([i.value]);if(r.skip)toast('Name already exists');else if(r.add)toast('Player added');i.value='';render();$('#np').focus();break}
+  case'bulk':{const r=addNames($('#bulk').value.split(/\r?\n/));bulkMsg=r.add+' player'+(r.add===1?'':'s')+' added, '+r.skip+' duplicate'+(r.skip===1?'':'s')+' skipped';render();break}
+  case'edit':rename(id);break;
+  case'del':del(id);break;
+  case'export':exportJSON();break;
+  case'import':$('#file').click();break;
+ }
+});
+document.addEventListener('change',e=>{if(e.target.id==='file'&&e.target.files[0]){importJSON(e.target.files[0]);e.target.value=''}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='np'){e.preventDefault();document.querySelector('[data-a="add"]').click()}});
+
+/* ---------- init ---------- */
+(async()=>{
+ try{db=await openDB();const d=await load();if(d&&Array.isArray(d.players)){S=d;S.matches=S.matches||[]}
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}
+ catch(e){toast('Storage unavailable – data will not be saved')}
+ render();
+})();
+</script>
+</body>
+</html>
