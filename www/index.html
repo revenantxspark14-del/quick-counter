@@ -232,20 +232,63 @@ button.gold,.btns .fin,button.pri{background:linear-gradient(135deg,#f3dc9a,#c8a
 .cbt{display:flex;gap:8px;margin-top:10px}.cbt button{flex:1;font-weight:700}
 </style>
 <style id="dyn"></style>
+<style id="premium">
+:root{--bg:#070a1a;--s:#10152e;--s2:#19204280;--bd:#ffffff17;--mu:#98a3c7;--gold:#f5c451;--a:#38bdf8}
+body{background:radial-gradient(90% 40% at 50% -5%,#2b2f7a66,transparent),var(--bg);background-attachment:fixed;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+h2{font-size:24px;font-weight:800;letter-spacing:-.02em}
+button{border-radius:13px;background:linear-gradient(#ffffff14,#ffffff08);transition:transform .15s,border-color .2s,background .2s}
+button:active:not(:disabled){transform:scale(.95)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.card,.mi,.tc,.pr{background:linear-gradient(160deg,#ffffff12,#ffffff05);border-color:var(--bd)}
+.card b{font-variant-numeric:tabular-nums;font-size:26px}
+.btns .fin,.pri{background:linear-gradient(110deg,#e6a82b,#ffe08a,#e6a82b) 0/200%;color:#1c1300;border:0;font-weight:800;animation:sheen 3s linear infinite}
+nav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));padding:5px;border:1px solid var(--bd);border-radius:22px;background:#12173aee;box-shadow:0 14px 36px #000a;--i:0}
+nav::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);border-radius:17px;background:linear-gradient(150deg,#4f46e5,#2563eb);box-shadow:0 4px 18px #4f46e588;transform:translateX(calc(var(--i)*100%));transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+nav button{position:relative;height:52px;text-transform:none;letter-spacing:0;white-space:nowrap;padding:0;background:none;font-size:11.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button.on{box-shadow:none;color:#fff}
+nav em{font-style:normal;font-size:19px;transition:transform .35s cubic-bezier(.3,1.8,.5,1)}nav .on em{transform:translateY(-2px) scale(1.18)}
+.hbtn{width:100%;height:54px;display:flex;justify-content:space-between;align-items:center;font-weight:700;border-color:#f5c45166;background:linear-gradient(100deg,#f5c45126,#ffffff08)}
+.hbtn b{background:var(--gold);color:#1c1300;border-radius:20px;padding:2px 12px}
+#app table tr:nth-child(2) .rk{color:var(--gold);font-weight:900}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0;padding:2px}.tabs button{flex:0 0 auto;border-radius:30px;padding:0 17px}
+.tabs .on,.chips .on{background:var(--gold);color:#1c1300;border-color:var(--gold);font-weight:800}
+.rec{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;padding:10px 0;border-block:1px solid var(--bd)}
+.rec b{display:block;font-size:24px}.rec span{font-size:11px;color:var(--mu)}.rec .W b{color:var(--g)}.rec .L b{color:var(--r)}
+.sb{display:grid;grid-template-columns:1fr auto 1fr;gap:4px 10px;align-items:center;text-align:center;padding:12px;margin:0 0 12px;border-radius:16px;background:linear-gradient(180deg,#1b2350,#0d1230);border:1px solid var(--bd);--c:var(--gold)}
+.sb.W{--c:var(--g)}.sb.L{--c:var(--r)}
+.sb span{font-weight:700;overflow-wrap:anywhere}.sb b{font-size:30px;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:9px}
+.sb b i{width:3px;height:24px;background:var(--c);transform:skewX(-14deg);box-shadow:0 0 10px var(--c)}.sb small{grid-column:1/-1;color:var(--c)}
+.ha{display:grid;grid-template-columns:1fr 1fr;position:relative;background:#0006;border-radius:15px;padding:4px;margin:10px 0}
+.ha::before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);border-radius:12px;background:#4f46e5;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.ha.A::before{transform:translateX(100%)}.ha button{position:relative;background:none;border:0;font-weight:700}
+.stps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;text-align:center}
+.stp input{font-size:46px;font-weight:900;text-align:center;margin:4px 0;padding:4px}.stp div{display:flex;gap:6px}.stp button{flex:1;font-size:22px}
+.res .pri{width:100%;height:50px;margin-top:12px}
+.enter>*{animation:in .38s cubic-bezier(.2,.8,.2,1) backwards}.enter>:nth-child(2){animation-delay:.04s}.enter>:nth-child(3){animation-delay:.08s}.enter>:nth-child(4){animation-delay:.12s}.enter>:nth-child(n+5){animation-delay:.16s}
+.enter>.bar{animation-name:fade}
+.sheet{animation:up .34s cubic-bezier(.2,.9,.25,1)}.still .sheet{animation:none}
+.bump{animation:bump .3s}
+.rip,.plus{position:fixed;pointer-events:none;z-index:99;font-style:normal}
+.rip{width:16px;height:16px;margin:-8px;border-radius:50%;background:#fff6;animation:rip .5s ease-out forwards}
+.plus{font-size:26px;font-weight:900;margin:-30px 0 0 -12px;animation:fly .7s ease-out forwards}.plus.g{color:var(--g)}.plus.a{color:var(--a)}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(100%)}}
+@keyframes bump{40%{transform:scale(1.12);color:var(--gold)}}@keyframes rip{to{transform:scale(6);opacity:0}}@keyframes fly{to{transform:translateY(-48px) scale(1.3);opacity:0}}@keyframes sheen{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 <main id="app"></main>
 <nav id="nav">
-<button data-t="live">Live Match</button>
-<button data-t="board">Leaderboard</button>
-<button data-t="stats">Stats</button>
-<button data-t="players">Players</button>
+<button data-t="live"><em>⚽</em>Live Match</button>
+<button data-t="board"><em>🏆</em>Leaderboard</button>
+<button data-t="stats"><em>📊</em>Stats</button>
+<button data-t="players"><em>👥</em>Players</button>
 </nav>
 <div id="modal"></div>
 <div id="toast"></div>
 <script>
 'use strict';
-let S={players:[],live:null,matches:[],lineup:null},db=null,tab='live',sort='ga',view=null,busy=false,bulkMsg='',ed=null,modal=null,mp=null,rt=null,photoFor=null,cust=null;
+let S={players:[],live:null,matches:[],lineup:null},db=null,tab='live',sort='ga',view=null,busy=false,bulkMsg='',ed=null,modal=null,mp=null,rt=null,photoFor=null,cust=null,rs=null,hf='all',lastView='';
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -254,13 +297,26 @@ const fmt=d=>new Date(d).toLocaleString([], {dateStyle:'medium',timeStyle:'short
 /* ---------- storage (IndexedDB) ---------- */
 function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('efootball-tracker',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 function load(){return new Promise(res=>{try{const q=db.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}})}
-function save(){try{db.transaction('kv','readwrite').objectStore('kv').put(JSON.parse(JSON.stringify(S)),'state')}catch(e){toast('Could not save!')}}
+/* phone files (APK only): private database file + a copy in Documents that survives uninstall */
+const FS=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Filesystem,DBF='efootball-db.json';
+let fileQ=Promise.resolve(),bakT=null,bakMsg='';
+const putFile=(path,directory,data)=>FS().writeFile({path,directory,data,encoding:'utf8',recursive:true});
+async function getFile(){if(!FS())return null;let t;try{t=(await FS().readFile({path:DBF,directory:'DATA',encoding:'utf8'})).data}catch(e){return null}
+ try{return JSON.parse(t)}catch(e){await putFile('efootball-db.bad.json','DATA',t).catch(()=>{});return null}}
+function backup(){clearTimeout(bakT);bakT=null;if(!FS()||!(S.players.length||S.matches.length))return;
+ let id;try{id=localStorage.getItem('iid');if(!id){id=new Date().toISOString().slice(0,10)+'-'+uid().slice(-4);localStorage.setItem('iid',id)}}catch(e){id='main'}
+ const f='eFootballStats/backup-'+id+'.json',txt=JSON.stringify({app:'efootball-tracker',version:1,state:S});
+ fileQ=fileQ.then(()=>putFile(f,'DOCUMENTS',txt)).then(()=>{bakMsg='Auto backup: Documents/'+f},()=>{bakMsg='Auto backup to Documents failed. Use Export JSON.'})}
+function save(){S.savedAt=Date.now();const txt=JSON.stringify(S);
+ try{db.transaction('kv','readwrite').objectStore('kv').put(JSON.parse(txt),'state')}catch(e){if(!FS())toast('Could not save!')}
+ if(FS()){fileQ=fileQ.then(()=>putFile(DBF,'DATA',txt)).catch(()=>toast('Could not save to phone!'));clearTimeout(bakT);bakT=setTimeout(backup,3000)}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&bakT)backup()});
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',1800)}
 
 /* ---------- helpers ---------- */
 function nm(id){const p=S.players.find(p=>p.id===id);if(p)return p.name;if(S.gone&&S.gone[id])return S.gone[id];if(S.live&&S.live.names&&S.live.names[id])return S.live.names[id];for(const m of S.matches){const r=m.players.find(r=>r.id===id);if(r)return r.name;if(m.lineup&&m.lineup.names&&m.lineup.names[id])return m.lineup.names[id]}return '?'}
 function totals(){const m=new Map();S.players.forEach(p=>m.set(p.id,{id:p.id,name:p.name,g:0,a:0,del:false}));
- S.matches.forEach(x=>x.players.forEach(r=>{let t=m.get(r.id);if(!t){t={id:r.id,name:r.name,g:0,a:0,del:true};m.set(r.id,t)}t.g+=r.g;t.a+=r.a}));return[...m.values()]}
+ S.matches.filter(x=>!x.nb).forEach(x=>x.players.forEach(r=>{let t=m.get(r.id);if(!t){t={id:r.id,name:r.name,g:0,a:0,del:true};m.set(r.id,t)}t.g+=r.g;t.a+=r.a}));return[...m.values()]}
 
 /* ---------- formations & lineup ---------- */
 const FORMS=['4-2-3-1','4-3-3','4-4-2','4-1-4-1','4-3-2-1','4-2-2-2','4-4-1-1','4-1-2-1-2','4-5-1','3-5-2','3-4-3','3-4-2-1','3-4-1-2','5-3-2','5-4-1','5-2-3'];
@@ -316,13 +372,13 @@ function finish(){
   S.matches.push({id:L.id,no:S.matches.length+1,date:new Date().toISOString(),players:rows,et:!!L.et,lineup:{...cloneL(lin),subs:L.subs.map(s=>({...s})),yel:{...(L.yel||{})},names,nums:Object.fromEntries(Object.keys(names).map(i=>[i,(S.players.find(q=>q.id===i)||{}).num]).filter(x=>x[1])),cap:(S.players.find(q=>q.cap)||{}).id||''}});
   matchToTour(S.matches[S.matches.length-1]);
  }
- mp={mid:L.id};
+ mp={mid:L.id};openRes(L.id);
  S.live=null;save();busy=false;render();toast('Match saved')
 }
 function resetBoard(){
- if(!S.matches.length){toast('Nothing to reset');return}
- if(!confirm('Reset leaderboard?\n\nThis deletes ALL '+S.matches.length+' completed matches and the whole match history. Players are kept. This cannot be undone.\n\nTip: export a backup first.'))return;
- S.matches=[];save();view=null;render();toast('Leaderboard reset')}
+ const c=S.matches.filter(m=>!m.nb);if(!c.length){toast('Nothing to reset');return}
+ if(!confirm('Reset leaderboard?\n\nGoals, assists and the match count start again from zero. Your match history is kept.'))return;
+ c.forEach(m=>m.nb=true);save();render();toast('Leaderboard reset')}
 function delMatch(mid){
  const i=S.matches.findIndex(x=>x.id===mid);if(i<0)return;const m=S.matches[i];
  if(!confirm('Delete Match #'+m.no+'?\n\nIts goals, assists and Man of the Match are removed from career totals'+(m.tid?', and its stats are removed from the tournament':'')+'. This cannot be undone.'))return;
@@ -394,20 +450,48 @@ function vBoard(){
  const t=totals(),c={ga:(x,y)=>(y.g+y.a)-(x.g+x.a)||y.g-x.g,g:(x,y)=>y.g-x.g||y.a-x.a,a:(x,y)=>y.a-x.a||y.g-x.g};
  t.sort((x,y)=>c[sort](x,y)||x.name.localeCompare(y.name));
  let G=0,A=0;t.forEach(x=>{G+=x.g;A+=x.a});
- let h=`<h2>Leaderboard</h2><div class="cards"><div class="card"><b>${S.matches.length}</b><span>Matches</span></div><div class="card"><b style="color:var(--g)">${G}</b><span>Goals</span></div><div class="card"><b style="color:var(--a)">${A}</b><span>Assists</span></div></div>
+ let h=`<h2>Leaderboard</h2><button class="hbtn" data-a="history"><span>Match history</span><b>${S.matches.length}</b></button><div class="cards"><div class="card"><b>${S.matches.filter(m=>!m.nb).length}</b><span>Matches</span></div><div class="card"><b style="color:var(--g)">${G}</b><span>Goals</span></div><div class="card"><b style="color:var(--a)">${A}</b><span>Assists</span></div></div>
  <div class="seg"><button data-sort="ga" class="${sort==='ga'?'on':''}">G+A</button><button data-sort="g" class="g ${sort==='g'?'on':''}">Goals</button><button data-sort="a" class="a ${sort==='a'?'on':''}">Assists</button></div>`;
  h+='<table><tr><th class="rk">Rank</th><th>Player</th><th>G</th><th>A</th><th>G+A</th></tr>';
  t.forEach((x,i)=>{h+=`<tr><td class="rk">${i+1}</td><td>${esc(x.name)}${x.del?' <span class="dim">(removed)</span>':''}</td><td class="g">${x.g}</td><td class="a">${x.a}</td><td><b>${x.g+x.a}</b></td></tr>`});
  h+='</table>';if(!t.length)h+='<div class="empty">No players yet.</div>';
- return h+`<div class="p"><button style="width:100%" data-a="history">Match history (${S.matches.length})</button></div><div class="p"><button style="width:100%;color:var(--r)" data-a="reset">Reset leaderboard</button></div>`
+ return h+`<div class="p"><button style="width:100%;color:var(--r)" data-a="reset">Reset leaderboard</button></div>`
 }
+const outc=r=>r.gf>r.ga?'W':r.gf<r.ga?'L':'D';
+const board=m=>{const r=m.res;if(!r)return'';const us=['My team',r.gf],th=[r.opp||'Opponent',r.ga],[x,y]=r.ha==='A'?[th,us]:[us,th];
+ return`<div class="sb ${outc(r)}"><span>${esc(x[0])}</span><b>${x[1]}<i></i>${y[1]}</b><span>${esc(y[0])}</span><small>${r.ha==='A'?'Away':'Home'}, ${{W:'won',D:'drawn',L:'lost'}[outc(r)]}</small></div>`};
 function vHistory(){
  let h='<h2>Match history</h2><button data-a="back" style="margin-bottom:10px">← Leaderboard</button>';
  if(!S.matches.length)return h+'<div class="empty">No completed matches yet.</div>';
- for(const m of [...S.matches].reverse()){const g=m.players.reduce((s,r)=>s+r.g,0),a=m.players.reduce((s,r)=>s+r.a,0);
-  h+=`<div class="mr"><button class="mi" data-a="match" data-id="${m.id}"><div><b>${esc(mtitle(m))}${m.et?' <span class="chip">ET</span>':''}</b><small>${m.title?'Match #'+m.no+' · ':''}${fmt(m.date)}</small></div><div class="s"><em>${g} G</em> · <u>${a} A</u></div></button><button class="mrn" data-a="mren" data-id="${m.id}" aria-label="Rename match">✎</button></div>`}
- return h
+ const R=S.matches.filter(m=>m.res),n=k=>R.filter(m=>outc(m.res)===k).length,sum=k=>R.reduce((t,m)=>t+m.res[k],0);
+ h+=`<div class="rec">${[['W','Won',n('W')],['D','Drawn',n('D')],['L','Lost',n('L')],['F','Scored',sum('gf')],['X','Conceded',sum('ga')]].map(([c,l,v])=>`<div class="${c}"><b class="num">${v}</b><span>${l}</span></div>`).join('')}</div>
+ <div class="tabs">${[['all','All'],['W','Wins'],['D','Draws'],['L','Losses'],['H','Home'],['A','Away']].map(([k,l])=>`<button data-a="hf" data-id="${k}" class="${hf===k?'on':''}">${l}</button>`).join('')}</div>`;
+ const list=[...S.matches].reverse().filter(m=>hf==='all'||m.res&&(outc(m.res)===hf||m.res.ha===hf));
+ if(!list.length)h+='<div class="empty">No matches here yet. Open a match to add its result.</div>';
+ for(const m of list){const g=m.players.reduce((t,r)=>t+r.g,0),a=m.players.reduce((t,r)=>t+r.a,0);
+  h+=`<div class="mr"><button class="mi" data-a="match" data-id="${m.id}"><div><b>${esc(mtitle(m))}${m.et?' <span class="chip">ET</span>':''}</b><small>${m.title?'Match #'+m.no+', ':''}${fmt(m.date)}</small></div><div class="s"><em>${g} G</em> <u>${a} A</u></div></button><button class="mrn" data-a="mren" data-id="${m.id}" aria-label="Rename match">✎</button></div>${board(m)}`}
+ return h}
+/* ----- result sheet ----- */
+function openRes(mid){const m=S.matches.find(x=>x.id===mid);if(!m)return;const r=m.res||{};
+ rs={mid,ha:r.ha||'H',opp:r.opp||'',gf:r.gf??m.players.reduce((t,p)=>t+p.g,0),ga:r.ga??0}}
+function vRes(){const m=S.matches.find(x=>x.id===rs.mid);if(!m)return'';
+ const step=(k,l)=>`<div class="stp"><label for="r${k}">${l}</label><input id="r${k}" data-r="${k}" type="number" inputmode="numeric" min="0" max="99" value="${rs[k]}"><div><button data-a="rsstep" data-id="${k}:-1" aria-label="${l} minus one">−</button><button data-a="rsstep" data-id="${k}:1" aria-label="${l} plus one">+</button></div></div>`;
+ const opps=[...new Set(S.matches.map(x=>x.res&&x.res.opp).filter(Boolean))];
+ return`<div class="ov" data-a="rsx"><div class="sheet res"><div class="sh"><b style="font-size:20px">Full time</b><span class="dim">${esc(mtitle(m))}</span><button data-a="rsx" aria-label="Close">✕</button></div>
+ <div class="ha ${rs.ha}"><button data-a="rsha" data-id="H">Home</button><button data-a="rsha" data-id="A">Away</button></div>
+ <div class="stps">${step('gf','My team goals')}${step('ga','Opponent goals')}</div>
+ <input id="ropp" data-r="opp" list="opps" maxlength="30" placeholder="Opponent team name" value="${esc(rs.opp)}" autocomplete="off"><datalist id="opps">${opps.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>
+ <button class="pri" data-a="rssave">Save result</button></div></div>`}
+function resAct(a,id,e,b){
+ if(a==='hf'){hf=id;render()}
+ else if(a==='rsedit'){openRes(id);render()}
+ else if(a==='rsx'){if(e.target.closest('[data-a]')===b&&(e.target===b||b.tagName==='BUTTON')){rs=null;render()}}
+ else if(a==='rsha'){rs.ha=id;b.parentNode.className='ha '+id}
+ else if(a==='rsstep'){const[k,d]=id.split(':');rs[k]=clamp((+rs[k]||0)+ +d,0,99);const i=$('#r'+k);i.value=rs[k];i.classList.remove('bump');void i.offsetWidth;i.classList.add('bump')}
+ else if(a==='rssave'){const gf=Number(rs.gf),ga=Number(rs.ga);if(![gf,ga].every(v=>String(v).length&&Number.isInteger(v)&&v>=0&&v<=99)){toast('Goals must be 0 to 99');return}
+  const m=S.matches.find(x=>x.id===rs.mid);if(m)m.res={gf,ga,ha:rs.ha,opp:String(rs.opp).trim().replace(/\s+/g,' ')};rs=null;save();render();toast('Result saved')}
 }
+document.addEventListener('input',e=>{const k=e.target.dataset.r;if(k&&rs)rs[k]=e.target.value});
 /* ---------- pitch drawing (match history + lineup editor) ---------- */
 const ICON={
  ball:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fff" stroke="#111" stroke-width="1.8"/><path d="M12 7l4.2 3-1.6 5h-5.2L7.8 10z" fill="#111"/><path d="M12 7V2.5M16.2 10l4.3-1.4M14.6 15l2.7 3.7M9.4 15l-2.7 3.7M7.8 10L3.5 8.6" stroke="#111" stroke-width="1.4" fill="none"/></svg>',
@@ -582,13 +666,14 @@ const mtitle=m=>m.title||'Match #'+m.no;
 function playedMins(lin,subs,T=90){const m={};lin.xi.filter(Boolean).forEach(i=>m[i]=[0,T]);
  (subs||[]).forEach(s=>{if(s.in&&s.min!=null&&!m[s.in])m[s.in]=[s.min,T];if(m[s.out]&&s.min!=null)m[s.out][1]=s.min});
  const r={};for(const i in m)r[i]=Math.max(0,m[i][1]-m[i][0]);return r}
+const resBtn=m=>board(m)+`<button class="mrow" data-a="rsedit" data-id="${m.id}"><span>${m.res?'Edit result':'Add result'}</span><span class="dim">Score, opponent, home or away</span></button>`;
 const delBtn=m=>`<button data-a="mdel" data-id="${m.id}" style="width:100%;color:var(--r);margin-top:14px">Delete match</button>`;
 function vMatch(id){
  const m=S.matches.find(x=>x.id===id);if(!m){view='history';return vHistory()}
  if(m.lineup){
   const lin=m.lineup,st={};m.players.forEach(r=>st[r.id]=r);
   const c={st,...subMaps(lin.subs),red:redMap(lin.subs),yel:lin.yel||{},min:playedMins(lin,lin.subs,m.et?120:90),motm:m.motm,rat:m.ratings||{},num:lin.nums||{},cap:lin.cap===undefined?null:lin.cap},inL=new Set([...lin.xi,...lin.bench]),extra=m.players.filter(r=>!inL.has(r.id)).map(r=>r.id);
-  let h=`<h2>${esc(mtitle(m))} <span class="chip">${esc(lin.formation)}</span></h2><div class="mu">${m.title?'Match #'+m.no+' · ':''}${fmt(m.date)}</div><div class="f" style="margin:10px 0"><button data-a="history" style="flex:1">← History</button><button data-a="mren" data-id="${m.id}" style="flex:1">✎ Rename</button><button data-a="cust" style="flex:1">🎨 Look</button></div><label class="etk"><input type="checkbox" data-a="met" data-id="${m.id}"${m.et?' checked':''}><span>Extra time</span></label>`+motmBtn(m)+rateBtn(m)+pitchHTML(lin,c);
+  let h=`<h2>${esc(mtitle(m))} <span class="chip">${esc(lin.formation)}</span></h2><div class="mu">${m.title?'Match #'+m.no+' · ':''}${fmt(m.date)}</div><div class="f" style="margin:10px 0"><button data-a="history" style="flex:1">← History</button><button data-a="mren" data-id="${m.id}" style="flex:1">✎ Rename</button><button data-a="cust" style="flex:1">🎨 Look</button></div><label class="etk"><input type="checkbox" data-a="met" data-id="${m.id}"${m.et?' checked':''}><span>Extra time</span></label>`+resBtn(m)+motmBtn(m)+rateBtn(m)+pitchHTML(lin,c);
   /* bench: players who came on first, in the order they came on, then the unused bench */
   const came=[...(lin.subs||[])].filter(x=>x.in&&lin.bench.includes(x.in)).sort((x,y)=>(x.min==null?999:x.min)-(y.min==null?999:y.min)).map(x=>x.in).filter((v,i,a)=>a.indexOf(v)===i),
    bench=[...came,...lin.bench.filter(i=>!came.includes(i))];
@@ -599,7 +684,7 @@ function vMatch(id){
  const g=rows.reduce((s,r)=>s+r.g,0),a=rows.reduce((s,r)=>s+r.a,0),top=rows[0];
  let h=`<h2>${esc(mtitle(m))}</h2><div class="mu">${m.title?'Match #'+m.no+' · ':''}${fmt(m.date)}</div><div class="f" style="margin:10px 0"><button data-a="history" style="flex:1">← History</button><button data-a="mren" data-id="${m.id}" style="flex:1">✎ Rename</button><button data-a="cust" style="flex:1">🎨 Look</button></div><label class="etk"><input type="checkbox" data-a="met" data-id="${m.id}"${m.et?' checked':''}><span>Extra time</span></label>
  <div class="cards"><div class="card"><b style="color:var(--g)">${g}</b><span>Goals</span></div><div class="card"><b style="color:var(--a)">${a}</b><span>Assists</span></div><div class="card"><b>${rows.length}</b><span>Players involved</span></div></div>`;
- h+=motmBtn(m);
+ h+=resBtn(m)+motmBtn(m);
  if(top)h+=`<div class="mu" style="margin-bottom:6px">Top contributor: <b style="color:var(--tx)">${esc(top.name)}</b> (${top.g} G, ${top.a} A)</div>`;
  h+='<table><tr><th>#</th><th>Player</th><th>G</th><th>A</th><th>G+A</th></tr>';
  rows.forEach((r,i)=>{h+=`<tr><td class="rk">${i+1}</td><td>${esc(r.name)}</td><td class="g">${r.g}</td><td class="a">${r.a}</td><td><b>${r.g+r.a}</b></td></tr>`});
@@ -613,7 +698,7 @@ function vPlayers(){
  <div class="p"><button data-a="bulk" style="width:100%;border-color:var(--g);color:var(--g)">Import</button></div>${bulkMsg?`<div class="msg">${esc(bulkMsg)}</div>`:''}
  <h2>Players (${S.players.length})</h2>`;
  for(const p of S.players)h+=`<div class="pr pp"><span>${p.cap?'<i class="cp">C</i>':''}${p.num?'<b class="pn">'+esc(p.num)+'</b> ':''}${esc(p.name)}</span><button data-a="edit" data-id="${p.id}">Edit</button><button class="d" data-a="del" data-id="${p.id}">Delete</button><div class="ps"><button class="ph" data-a="photo" data-id="${p.id}">${p.avatar?'Photo ✓':'Photo'}</button>${p.avatar?`<button class="ph" data-a="unphoto" data-id="${p.id}" aria-label="Remove photo">✕</button>`:''}<button class="ph${p.num?' on':''}" data-a="pnum" data-id="${p.id}">${p.num?'No. '+esc(p.num):'Shirt no.'}</button><button class="ph${p.cap?' on':''}" data-a="pcap" data-id="${p.id}" aria-label="Captain">C</button></div></div>`;
- h+=`<h2>Backup</h2><div class="f"><button data-a="export" style="flex:1">Export JSON</button><button data-a="import" style="flex:1">Import JSON</button></div><input type="file" id="file" accept="application/json,.json" hidden>`;
+ h+=`<h2>Backup</h2><div class="mu" style="margin-bottom:8px;font-size:12.5px">${esc(bakMsg||'Data is saved on this device.')}</div><div class="f"><button data-a="export" style="flex:1">Export JSON</button><button data-a="import" style="flex:1">Import JSON</button></div><input type="file" id="file" accept="application/json,.json" hidden>`;
  return h
 }
 function setNum(id){const p=S.players.find(q=>q.id===id);if(!p)return;const n=prompt('Shirt number for '+p.name+' (leave empty to clear)',p.num||'');if(n===null)return;
@@ -815,12 +900,24 @@ function render(){
  if(np&&$('#np'))$('#np').value=np;
  if(cf&&$('#cf'))$('#cf').value=cf;
  if(tab==='live'||cust)window.scrollTo(0,y);
- $('#modal').innerHTML=(modal?vModal():'')+(sm?vSM():'')+(mp?vMotm():'')+(rt?vRate():'')
+ const vk=[tab,view,sx.tid,sx.arc,sx.view,!!ed,!!cust,hf].join();
+ if(vk!==lastView){lastView=vk;app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');countUp()}
+ $('#nav').style.setProperty('--i',['live','board','stats','players'].indexOf(tab));
+ const sheet=[!!modal,!!sm,!!mp,!!rt,!!rs,!!am].join();$('#modal').classList.toggle('still',sheet===render.sheet);render.sheet=sheet;
+ $('#modal').innerHTML=(modal?vModal():'')+(sm?vSM():'')+(mp&&!rs?vMotm():'')+(rs?vRes():'')+(am&&tab==='stats'?vArc():'')+(rt?vRate():'')
 }
+
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countUp(){if(calm())return;app.querySelectorAll('.card b,.num').forEach(el=>{const t=el.textContent;if(!/^\d+$/.test(t)||+t<2)return;const t0=performance.now();
+ const f=now=>{const k=Math.min(1,(now-t0)/600);el.textContent=Math.round(t*(1-Math.pow(1-k,3)));if(k<1&&el.isConnected)requestAnimationFrame(f)};requestAnimationFrame(f)})}
+/* ripple + floating +1 live on <body> so re-renders don't cut them off */
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.disabled||calm())return;
+ const fx=(c,t)=>{const i=document.createElement('i');i.className=c;i.textContent=t||'';i.style.left=e.clientX+'px';i.style.top=e.clientY+'px';document.body.appendChild(i);setTimeout(()=>i.remove(),700)};
+ fx('rip');if(b.matches('.pb'))fx('plus '+(b.classList.contains('g')?'g':'a'),'+1')});
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
- const n=e.target.closest('#nav button');if(n){tab=n.dataset.t;view=null;cust=null;bulkMsg='';render();window.scrollTo(0,0);return}
+ const n=e.target.closest('#nav button');if(n){am=null;tab=n.dataset.t;view=null;cust=null;bulkMsg='';render();window.scrollTo(0,0);return}
  const s=e.target.closest('[data-sort]');if(s){sort=s.dataset.sort;render();return}
  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,id=b.dataset.id;
  switch(a){
@@ -889,6 +986,7 @@ document.addEventListener('click',e=>{
   case'del':del(id);break;
   case'export':exportJSON();break;
   case'import':$('#file').click();break;
+  case'hf':case'rsedit':case'rsx':case'rsha':case'rsstep':case'rssave':resAct(a,id,e,b);break;
   default:statsAct(a,b,id,e);
  }
 });
@@ -897,7 +995,7 @@ document.addEventListener('focusin',e=>{if(e.target.classList.contains('mbox'))e
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='np'){e.preventDefault();document.querySelector('[data-a="add"]').click()}});
 
 /* ---------- tournaments, bulk stats & extra stats (ratings etc.) ---------- */
-let sx={tid:'all',sort:'ga',view:'main'},imp=null,sm=null;
+let am=null,sx={tid:'all',sort:'ga',view:'main',arc:null},imp=null,sm=null;
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
 const NK=['app','g','a','hat','motm'],KEYS=['g','a','ga','app','gapm','hat','motm'];
 const COLS=[['app','App'],['g','G'],['a','A'],['ga','G+A'],['hat','HT'],['motm','MOTM']];
@@ -907,12 +1005,14 @@ function colList(){const all=[...COLS,...S.metrics.map(q=>[q.id,q.name])],by=new
  (S.scols||[]).forEach(k=>{if(by.has(k)){out.push(by.get(k));by.delete(k)}});by.forEach(c=>out.push(c));return out}
 const tn=id=>(S.tours.find(t=>t.id===id)||{name:'?'}).name;
 function migrate(){
- ['tours','batches','metrics','xstats'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});S.gone=S.gone||{};CF();
+ ['tours','batches','metrics','xstats','archives'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});S.gone=S.gone||{};CF();
  const fx=l=>{if(l&&!l.v){l.pos=(l.pos||[]).map(p=>[p[0],r1(100-p[1])]);l.v=2}};
  plans();delete S.lineup;S.plans.forEach(p=>fx(p.l));if(S.once)fx(S.once.l);if(S.live)fx(S.live.lineup);S.matches.forEach(m=>fx(m.lineup))}
-/* totals per player for one tournament (or 'all') */
+const arcOf=tid=>(S.tours.find(t=>t.id===tid)||{}).arc||null;
+const liveTours=()=>S.tours.filter(t=>!t.arc),scopeTours=()=>S.tours.filter(t=>(t.arc||null)===sx.arc);
+/* totals per player for one tournament (or 'all' in the current season / archive) */
 function tAgg(tid){
- const m=new Map(),get=id=>{let r=m.get(id);if(!r){r={id,app:0,g:0,a:0,hat:0,motm:0,x:{}};m.set(id,r)}return r},ok=t=>tid==='all'||t===tid;
+ const m=new Map(),get=id=>{let r=m.get(id);if(!r){r={id,app:0,g:0,a:0,hat:0,motm:0,x:{}};m.set(id,r)}return r},ok=t=>tid==='all'?arcOf(t)===sx.arc:t===tid;
  S.batches.forEach(b=>{if(ok(b.tid))b.rows.forEach(w=>{const r=get(w.p);NK.forEach(k=>r[k]+=w[k]||0)})});
  S.xstats.forEach(e=>{if(ok(e.tid)){const Mq=S.metrics.find(q=>q.id===e.mid);for(const p in e.vals){if(!e.vals[p]&&Mq&&Mq.agg==='avg')continue;const r=get(p),x=r.x[e.mid]||(r.x[e.mid]={s:0,n:0});x.s+=e.vals[p];x.n++}}});
  return[...m.values()]}
@@ -954,23 +1054,23 @@ function matchPlayer(name){
 
 /* ----- tournaments ----- */
 function newTour(){const n=(prompt('Tournament name (e.g. Champions League 26/27)')||'').trim().replace(/\s+/g,' ');if(!n)return null;
- const ex=S.tours.find(t=>norm(t.name)===norm(n));if(ex){toast('Already exists');return ex.id}
+ const ex=liveTours().find(t=>norm(t.name)===norm(n));if(ex){toast('Already exists');return ex.id}
  const t={id:uid(),name:n};S.tours.push(t);save();return t.id}
 function matchToTour(m){
- const t=S.ltid;if(!t||!S.tours.some(x=>x.id===t))return;
+ const t=S.ltid;if(!t||!liveTours().some(x=>x.id===t))return;
  const pl=new Set(m.lineup.xi.filter(Boolean)),by={};m.lineup.subs.forEach(s=>{if(s.in)pl.add(s.in)});m.players.forEach(r=>{pl.add(r.id);by[r.id]=r});
  S.batches.push({id:uid(),tid:t,date:m.date,label:'Match #'+m.no,src:'match',rows:[...pl].map(p=>{const r=by[p]||{g:0,a:0};return{p,app:1,g:r.g,a:r.a,hat:r.g>=3?1:0,motm:0}})});m.tid=t;m.bid=S.batches[S.batches.length-1].id}
-function tsel(){if(!S.tours.length)return'';
- return`<div class="tsel"><span>Counts toward</span><select id="lt"><option value="">No tournament</option>${S.tours.map(t=>`<option value="${t.id}"${S.ltid===t.id?' selected':''}>${esc(t.name)}</option>`).join('')}</select></div>`}
+function tsel(){if(!liveTours().length)return'';
+ return`<div class="tsel"><span>Counts toward</span><select id="lt"><option value="">No tournament</option>${liveTours().map(t=>`<option value="${t.id}"${S.ltid===t.id?' selected':''}>${esc(t.name)}</option>`).join('')}</select></div>`}
 
 /* ----- views ----- */
 function vStats(){
  if(sx.view==='import')return vImport();
- if(sx.tid!=='all'&&!S.tours.some(t=>t.id===sx.tid))sx.tid='all';
- const tid=sx.tid,M=S.metrics,K=sx.sort;
- let h=`<div class="hdr"><h2>Stats</h2><button class="gold" data-a="simp">+ Import</button></div>
- ${sx.undo?`<div class="ub"><span>${esc(sx.undo.msg)}</span><span style="display:flex;gap:6px"><button data-a="sundo">Undo</button><button data-a="sudis" aria-label="Dismiss">✕</button></span></div>`:''}<div class="chips"><button data-a="stid" data-id="all" class="${tid==='all'?'on':''}">All</button>${S.tours.map(t=>`<button data-a="stid" data-id="${t.id}" class="${tid===t.id?'on':''}">${esc(t.name)}</button>`).join('')}<button data-a="snew">+ New</button></div>`;
- if(!S.tours.length)return h+'<div class="empty">No tournaments yet.<br>Tap <b>+ New</b>, then bulk-import stats pasted from your sheet.</div>';
+ if(sx.tid!=='all'&&!scopeTours().some(t=>t.id===sx.tid))sx.tid='all';
+ const tid=sx.tid,M=S.metrics,K=sx.sort,A=S.archives.find(x=>x.id===sx.arc),TS=scopeTours();
+ let h=`<div class="hdr"><h2>${A?'🗄 '+esc(A.name):'Stats'}</h2>${A?'<button data-a="aback">← Back</button>':'<button class="gold" data-a="simp">+ Import</button>'}</div>
+ ${sx.undo?`<div class="ub"><span>${esc(sx.undo.msg)}</span><span style="display:flex;gap:6px"><button data-a="sundo">Undo</button><button data-a="sudis" aria-label="Dismiss">✕</button></span></div>`:''}<div class="chips"><button data-a="stid" data-id="all" class="${tid==='all'?'on':''}">All</button>${TS.map(t=>`<button data-a="stid" data-id="${t.id}" class="${tid===t.id?'on':''}">${esc(t.name)}</button>`).join('')}${A?'':'<button data-a="snew">+ New</button>'}</div>`;
+ if(!TS.length)return h+'<div class="empty">No current tournaments.<br>Tap <b>+ New</b> to start one.</div>'+vArcList();
  const rows=tAgg(tid),sum=k=>rows.reduce((s,r)=>s+r[k],0);
  const val=r=>M.some(q=>q.id===K)?(xv(r,K)??-1):cell(r,K);
  rows.sort((p,q)=>val(q)-val(p)||(q.g+q.a)-(p.g+p.a)||nm(p.id).localeCompare(nm(q.id)));
@@ -979,16 +1079,39 @@ function vStats(){
  ${M.map(q=>`<div class="card gd"><b>${fxv(metricAvg(rows,q),q)}</b><span>${esc(q.name)} ${q.agg==='sum'?'total':'avg'}</span></div>`).join('')}</div>`;
  if(tid==='all'){
   h+='<div class="sec">Tournaments</div>';
-  S.tours.forEach(t=>{const r=tAgg(t.id),g=r.reduce((s,x)=>s+x.g,0),a=r.reduce((s,x)=>s+x.a,0);
+  TS.forEach(t=>{const r=tAgg(t.id),g=r.reduce((s,x)=>s+x.g,0),a=r.reduce((s,x)=>s+x.a,0);
    h+=`<button class="tc" data-a="stid" data-id="${t.id}"><div><b>${esc(t.name)}</b><small>${r.length} players</small></div><div class="s"><em>${g} G</em> · <u>${a} A</u>${M.map(q=>{const v=metricAvg(r,q);return v==null?'':` · <i>${fxv(v,q)}</i>`}).join('')}</div></button>`})}
- h+=`<div class="sec">${tid==='all'?'Combined — all tournaments':esc(tn(tid))}</div><div class="chips sm">${[['ga','G+A'],['g','Goals'],['a','Assists'],['app','Apps'],['motm','MOTM'],['hat','Hat-tricks'],...M.map(q=>[q.id,q.name])].map(([k,l])=>`<button data-a="ssort" data-id="${k}" class="${K===k?'on':''}">${esc(l)}</button>`).join('')}</div>`;
- if(!rows.length)return h+'<div class="empty">No stats here yet.<br>Tap <b>+ Import</b> to paste from your sheet.</div>'+vManage(tid);
+ h+=`<div class="sec">${tid==='all'?(A?'Whole season':'Combined — all tournaments'):esc(tn(tid))}</div><div class="chips sm">${[['ga','G+A'],['g','Goals'],['a','Assists'],['app','Apps'],['motm','MOTM'],['hat','Hat-tricks'],...M.map(q=>[q.id,q.name])].map(([k,l])=>`<button data-a="ssort" data-id="${k}" class="${K===k?'on':''}">${esc(l)}</button>`).join('')}</div>`;
+ if(!rows.length)return h+'<div class="empty">No stats here yet.<br>Tap <b>+ Import</b> to paste from your sheet.</div>'+vFoot(tid);
  const hl=k=>k===K||(K==='ga'&&k==='ga')?' hl':'',CL=colList();
  if(sx.cedit)h+=`<div class="cpn"><div class="ct">Reorder table columns (this page only)</div>${CL.map(([k,l],i)=>`<div class="pr"><b>${esc(l)}</b><button data-a="scup" data-id="${esc(k)}" aria-label="Move ${esc(l)} left"${i?'':' disabled'}>▲</button><button data-a="scdn" data-id="${esc(k)}" aria-label="Move ${esc(l)} right"${i<CL.length-1?'':' disabled'}>▼</button></div>`).join('')}<div class="cf"><button data-a="scrst">Reset</button><button class="gold" data-a="scols">Done</button></div></div>`;
  else h+='<div class="cbar"><button data-a="scols">⇅ Columns</button></div>';
  h+=`<div class="tw"><table class="stt"><thead><tr><th class="rk">#</th><th>Player</th>${CL.map(([k,l])=>`<th class="${hl(k).trim()}">${esc(l)}</th>`).join('')}</tr></thead><tbody>`;
  rows.forEach((r,i)=>{h+=`<tr data-a="sp" data-id="${r.id}"><td class="rk${i<3?' m'+(i+1):''}">${i+1}</td><td>${esc(nm(r.id))}</td>${CL.map(([k])=>{const q=M.find(m=>m.id===k);if(!q)return`<td class="${hl(k).trim()}">${cell(r,k)}</td>`;const v=xv(r,k);return`<td class="${(hl(k)+(v==null?' nl':'')).trim()}">${fxv(v,q)}</td>`}).join('')}</tr>`});
- return h+'</tbody></table></div><button data-a="scopy" style="width:100%;margin-top:8px">Copy to Sheets</button><div class="mu" style="margin-top:8px;font-size:12.5px">Tap a player for a per-tournament breakdown.</div>'+vManage(tid)}
+ return h+'</tbody></table></div><button data-a="scopy" style="width:100%;margin-top:8px">Copy to Sheets</button><div class="mu" style="margin-top:8px;font-size:12.5px">Tap a player for a per-tournament breakdown.</div>'+vFoot(tid)}
+function vArcList(){if(sx.arc||!S.archives.length&&!liveTours().length)return'';
+ return`<div class="sec">Archive</div>`+S.archives.map(x=>`<button class="tc" data-a="aopen" data-id="${x.id}"><div><b>🗄 ${esc(x.name)}</b><small>${S.tours.filter(t=>t.arc===x.id).length} tournaments</small></div></button>`).join('')+(liveTours().length?'<button data-a="anew" style="width:100%;margin-top:4px">Archive tournaments</button>':'')}
+function vFoot(tid){
+ if(sx.arc)return`<div class="sec">Archived season</div><div class="f"><button style="flex:1" data-a="aren">Rename</button><button style="flex:1" data-a="arestore">Restore to Stats</button></div>`;
+ return vManage(tid)+(tid==='all'?vArcList():'')}
+function vArc(){const L=liveTours(),all=L.every(t=>am.sel.has(t.id));
+ return`<div class="ov" data-a="ax"><div class="sheet"><div class="sh"><b style="font-size:18px">Archive tournaments</b><span></span><button data-a="ax" aria-label="Close">✕</button></div>
+ <button class="mrow" data-a="aall">${all?'☑':'☐'} <b>Select all</b></button>${L.map(t=>`<button class="mrow${am.sel.has(t.id)?' on':''}" data-a="apick" data-id="${t.id}"><span>${am.sel.has(t.id)?'☑':'☐'} ${esc(t.name)}</span></button>`).join('')}
+ <input id="arn" value="${esc(am.name)}" placeholder="Name, e.g. Season 2026-27" autocomplete="off" style="margin:8px 0"><button class="pri" data-a="ago">Archive ${am.sel.size} selected</button></div></div>`}
+function arcAct(a,id,e,b){
+ const A=S.archives.find(x=>x.id===sx.arc),go=()=>{sx.tid='all';sx.undo=null;save();render();window.scrollTo(0,0)};
+ if(a==='anew'){am={sel:new Set(),name:''};render()}
+ else if(a==='ax'){if(e.target.closest('[data-a]')===b&&(e.target===b||b.tagName==='BUTTON')){am=null;render()}}
+ else if(a==='apick'){am.sel.has(id)?am.sel.delete(id):am.sel.add(id);render()}
+ else if(a==='aall'){const L=liveTours();am.sel=new Set(L.every(t=>am.sel.has(t.id))?[]:L.map(t=>t.id));render()}
+ else if(a==='ago'){const n=am.name.trim().replace(/\s+/g,' ');if(!am.sel.size){toast('Select at least one tournament');return}if(!n){toast('Name the season');return}
+  let x=S.archives.find(q=>norm(q.name)===norm(n));if(!x){x={id:uid(),name:n};S.archives.push(x)}
+  S.tours.forEach(t=>{if(am.sel.has(t.id))t.arc=x.id});if(arcOf(S.ltid))S.ltid=null;am=null;go();toast('Archived')}
+ else if(a==='aopen'){sx.arc=id;go()}
+ else if(a==='aback'){sx.arc=null;go()}
+ else if(a==='aren'&&A){const n=(prompt('Rename season',A.name)||'').trim();if(n){A.name=n;save();render()}}
+ else if(a==='arestore'&&A){if(!confirm('Move "'+A.name+'" tournaments back into Stats?'))return;S.tours.forEach(t=>{if(t.arc===A.id)delete t.arc});S.archives=S.archives.filter(x=>x!==A);sx.arc=null;go()}
+}
 /* tab-separated, so each value lands in its own cell; same order as the table */
 function sheetText(){
  const rows=tAgg(sx.tid).filter(r=>NK.some(k=>r[k])),K=sx.sort,val=r=>S.metrics.some(q=>q.id===K)?(xv(r,K)??-1):cell(r,K);
@@ -1005,14 +1128,14 @@ function vManage(tid){
  +((bs.length||xs.length)?`<div class="sec">Import history</div>`+bs.map(b=>`<div class="pr"><span>${esc(b.label||'Stats')} <span class="dim">· ${d(b.date)} · ${b.rows.length} players</span></span><span style="display:flex;gap:6px"><button data-a="sbedit" data-id="${b.id}" style="height:34px;padding:0 12px">Edit</button><button class="d" data-a="sbdel" data-id="${b.id}">Delete</button></span></div>`).join('')
  +xs.map(e=>{const M=S.metrics.find(q=>q.id===e.mid);return`<div class="pr"><span>${esc(M?M.name:'?')}${e.label?' · '+esc(e.label):''} <span class="dim">· ${d(e.date)} · ${Object.keys(e.vals).length} players</span></span><span style="display:flex;gap:6px"><button data-a="sxedit" data-id="${e.id}" style="height:34px;padding:0 12px">Edit</button><button class="d" data-a="sxdel" data-id="${e.id}">Delete</button></span></div>`}).join(''):'')}
 function vSM(){
- const id=sm,M=S.metrics,per=S.tours.map(t=>[t.name,tAgg(t.id).find(r=>r.id===id)]).filter(x=>x[1]),all=tAgg('all').find(r=>r.id===id);
+ const id=sm,M=S.metrics,per=scopeTours().map(t=>[t.name,tAgg(t.id).find(r=>r.id===id)]).filter(x=>x[1]),all=tAgg('all').find(r=>r.id===id);
  const tr=(n,r,c)=>`<tr class="${c||''}"><td class="rk"></td><td>${esc(n)}</td>${COLS.map(([k])=>`<td>${cell(r,k)}</td>`).join('')}${M.map(q=>`<td>${fxv(xv(r,q.id),q)}</td>`).join('')}</tr>`;
  return`<div class="ov" data-a="smclose"><div class="sheet"><div class="sh"><b style="font-size:19px">${esc(nm(id))}</b><span class="dim"></span><button data-a="smclose" aria-label="Close">✕</button></div>
  ${all?`<div class="tw"><table class="stt"><thead><tr><th class="rk"></th><th>Tournament</th>${COLS.map(([,l])=>`<th>${l}</th>`).join('')}${M.map(q=>`<th>${esc(q.name)}</th>`).join('')}</tr></thead><tbody>${per.map(([n,r])=>tr(n,r)).join('')}${per.length>1?tr('Combined',all,'tot'):''}</tbody></table></div>`:'<p class="mu">No tournament stats for this player.</p>'}</div></div>`}
 function vImport(){
  if(!imp)return'';const I=imp,P=I.prev,st=I.kind==='stats';
  let h=`<div class="bar"><div class="st"><b>${I.edit?'Edit import':'Import stats'}</b><span></span></div><div class="btns"><button data-a="scancel">Cancel</button><button class="fin" data-a="sprev">Preview</button></div></div>
- ${I.edit?'<div style="display:none">':'<div>'}<label for="itid">Tournament</label><select id="itid" data-k="tid"><option value="">— choose —</option>${S.tours.map(t=>`<option value="${t.id}"${I.tid===t.id?' selected':''}>${esc(t.name)}</option>`).join('')}</select>
+ ${I.edit?'<div style="display:none">':'<div>'}<label for="itid">Tournament</label><select id="itid" data-k="tid"><option value="">— choose —</option>${liveTours().map(t=>`<option value="${t.id}"${I.tid===t.id?' selected':''}>${esc(t.name)}</option>`).join('')}</select>
  <label for="inew">…or create a new one</label><input id="inew" data-k="newT" value="${esc(I.newT)}" placeholder="New tournament name (overrides the choice above)" autocomplete="off">
  <div class="seg"><button data-a="skind" data-id="stats" class="${st?'on':''}">Player stats</button><button data-a="skind" data-id="x" class="${st?'':'on'}">Extra stats / ratings</button></div></div>`;
  if(I.edit){}else if(st)h+=`<div class="code">Player\tGoals\tAssists\tG+A\tApp.\tGA per match\tHT\tMOTM\nYamal\t12\t15\t27\t16\t1.69\t1\t1</div>
@@ -1037,7 +1160,7 @@ function buildP(){const I=imp,known=new Set(S.players.map(p=>norm(p.name))),P=I.
 function impPreview(){if(!(imp.text||'').trim()){toast('Paste some data first');return}imp.prev=buildP();render();window.scrollTo(0,document.body.scrollHeight)}
 function impCommit(){
  const I=imp;if(!I.prev)return;const P=buildP();I.prev=P;let tid=I.tid,mk=null;const nn=(I.newT||'').trim().replace(/\s+/g,' ');
- if(nn){const ex=S.tours.find(t=>norm(t.name)===norm(nn));if(ex)tid=ex.id;else{tid=uid();mk=tid;S.tours.push({id:tid,name:nn})}}
+ if(nn){const ex=liveTours().find(t=>norm(t.name)===norm(nn));if(ex)tid=ex.id;else{tid=uid();mk=tid;S.tours.push({id:tid,name:nn})}}
  if(!tid){toast('Choose or create a tournament');return}
  const made={},pid=w=>{if(w.p)return w.p;const k=norm(w.name);if(!made[k]){addNames([w.name]);made[k]=S.players.find(p=>norm(p.name)===k).id}return made[k]},now=new Date().toISOString(),newT=mk;
  const fin=(msg,fn)=>{sx.tid=tid;sx.view='main';imp=null;sx.undo={msg,fn};save();render();window.scrollTo(0,0)};
@@ -1064,6 +1187,7 @@ function impCommit(){
  const nb=S.batches.slice(bn).map(x=>x.id),nx=S.xstats.slice(xn).map(x=>x.id),npl=S.players.slice(np0).map(x=>x.id),nme=S.metrics.slice(mn0).map(x=>x.id);
  fin('Import saved',()=>{S.batches=S.batches.filter(x=>!nb.includes(x.id));S.xstats=S.xstats.filter(x=>!nx.includes(x.id));S.players=S.players.filter(x=>!npl.includes(x.id));S.metrics=S.metrics.filter(x=>!nme.includes(x.id));if(newT)S.tours=S.tours.filter(t=>t.id!==newT)})}
 function statsAct(a,b,id,e){
+ if(/^a(new|x|pick|all|go|open|back|ren|restore)$/.test(a))return arcAct(a,id,e,b);
  switch(a){
   case'stid':sx.tid=id;render();break;
   case'ssort':sx.sort=id;render();break;
@@ -1071,7 +1195,7 @@ function statsAct(a,b,id,e){
   case'scrst':S.scols=[];save();render();break;
   case'scup':case'scdn':{const o=colList().map(c=>c[0]),i=o.indexOf(id),j=a==='scup'?i-1:i+1;if(i<0||j<0||j>=o.length)break;[o[i],o[j]]=[o[j],o[i]];S.scols=o;save();render();break}
   case'snew':{const t=newTour();if(t){sx.tid=t;render()}break}
-  case'simp':imp={tid:sx.tid!=='all'?sx.tid:(S.tours[0]||{}).id||'',newT:'',kind:'stats',mode:'add',metric:(S.metrics[0]||{name:'Rating'}).name,agg:'avg',label:'',text:'',prev:null};sx.view='import';sx.undo=null;render();window.scrollTo(0,0);break;
+  case'simp':imp={tid:sx.tid!=='all'?sx.tid:(liveTours()[0]||{}).id||'',newT:'',kind:'stats',mode:'add',metric:(S.metrics[0]||{name:'Rating'}).name,agg:'avg',label:'',text:'',prev:null};sx.view='import';sx.undo=null;render();window.scrollTo(0,0);break;
   case'scancel':imp=null;sx.view='main';render();break;
   case'skind':imp.kind=id;imp.prev=null;render();break;
   case'smode':imp.mode=id;render();break;
@@ -1090,15 +1214,18 @@ function statsAct(a,b,id,e){
   case'sbdel':if(confirm('Delete this import?')){S.batches=S.batches.filter(x=>x.id!==id);save();render()}break;
   case'sxdel':if(confirm('Delete this entry?')){S.xstats=S.xstats.filter(x=>x.id!==id);save();render()}break;
  }}
-document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k&&imp)imp[k]=e.target.value});
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k&&imp)imp[k]=e.target.value;if(e.target.id==='arn'&&am)am.name=e.target.value});
 document.addEventListener('change',e=>{if(e.target.id==='lt'){S.ltid=e.target.value||null;save()}const k=e.target.dataset&&e.target.dataset.k;if(k&&imp)imp[k]=e.target.value});
 
 /* ---------- init ---------- */
 (async()=>{
- try{db=await openDB();const d=await load();if(d&&Array.isArray(d.players)){S=d;S.matches=S.matches||[]}
-  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}
- catch(e){toast('Storage unavailable – data will not be saved')}
+ let d=null;
+ try{db=await openDB();d=await load();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}
+ catch(e){if(!FS())toast('Storage unavailable – data will not be saved')}
+ const f=await getFile();if(f&&(!d||(f.savedAt||0)>=(d.savedAt||0)))d=f;
+ if(d&&Array.isArray(d.players)){S=d;S.matches=S.matches||[]}
  migrate();
+ if(FS()&&(S.players.length||S.matches.length))save();
  render();
 })();
 </script>

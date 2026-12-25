@@ -44,3 +44,8 @@ The web app lives in `www/`. Everything is bundled inside the APK; nothing is lo
 - **Rename a match:** Match history -> the pencil next to a match, or open the match -> Rename. Leave the name empty to go back to "Match #n".
 
 - **Extra time:** tick "Extra time" in Live Match (saved with the match when you Finish) or on any match page. Played minutes for subs count to 120 instead of 90, and the history list shows an ET tag.
+
+## Reset, season archive and storage
+- **Reset leaderboard** zeroes the leaderboard only. Match history is never deleted by it.
+- Stats -> All -> **Archive tournaments**: select, name the season, archive. Archived seasons leave Stats totals; open them under **Archive**, rename or restore.
+- Data is kept in the app database and a file in app storage. A copy goes to `Documents/eFootballStats/` (Android 11+). After a reinstall, use Players -> Import JSON and pick that file.
