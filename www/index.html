@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>eFootball Stats Tracker</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0a0e14">
+<meta name="theme-color" content="#0d0e11">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
@@ -275,6 +275,40 @@ nav em{font-style:normal;font-size:19px;transition:transform .35s cubic-bezier(.
 @keyframes bump{40%{transform:scale(1.12);color:var(--gold)}}@keyframes rip{to{transform:scale(6);opacity:0}}@keyframes fly{to{transform:translateY(-48px) scale(1.3);opacity:0}}@keyframes sheen{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<style id="neo">
+:root{--bg:#0d0e11;--s:#0d0e11;--s2:#121317;--bd:#ffffff0d;--mu:#8d93a3;
+ --up:6px 6px 14px #000c,-4px -4px 11px #ffffff0c;--in:inset 4px 4px 9px #000c,inset -3px -3px 8px #ffffff0b;--spring:cubic-bezier(.2,1.35,.35,1)}
+html,body{background:var(--bg)}
+.bar{background:var(--bg);border:0}
+button{background:linear-gradient(145deg,#15171b,#0c0d10);border:1px solid var(--bd);box-shadow:var(--up);border-radius:16px;transition:transform .25s var(--spring),box-shadow .15s}
+button:active:not(:disabled){transform:scale(.95);box-shadow:var(--in)}
+button:disabled{box-shadow:none}
+input,textarea,select{background:var(--bg);border:1px solid var(--bd);box-shadow:var(--in);border-radius:14px}
+.card,.mi,.tc,.pr,.sb,.rec,.hbtn{background:linear-gradient(145deg,#141519,#0b0c0f);border:1px solid var(--bd);box-shadow:var(--up);border-radius:20px}
+.rec{padding:14px 0;margin:4px 0}
+.btns,.tabs{padding:6px 4px}.tabs .on,.chips .on{background:linear-gradient(145deg,#ffd873,#e3a52c);box-shadow:0 0 18px #f5c45155}
+.pb{transition:none;box-shadow:3px 3px 8px #000c,-2px -2px 6px #ffffff0b}
+.pb:active:not(:disabled){transform:none;filter:none;box-shadow:var(--in)}
+.row{border-color:#ffffff08;padding:6px 0}
+.mr{margin-bottom:14px}
+.ha{background:var(--bg);box-shadow:var(--in)}.ha button{box-shadow:none}
+.sheet{background:#101115;box-shadow:0 -20px 60px #000,inset 0 1px 0 #ffffff1a;border-radius:28px 28px 0 0}
+nav{left:12px;right:12px;border-radius:32px;background:linear-gradient(180deg,#ffffff1c,#ffffff08);-webkit-backdrop-filter:blur(18px) saturate(190%);backdrop-filter:blur(18px) saturate(190%);border:1px solid #ffffff26;box-shadow:0 18px 40px #000d,inset 0 1.5px 0 #ffffff45,inset 0 -1px 0 #ffffff18}
+nav::before{border-radius:27px;background:linear-gradient(170deg,#ffffff3d,#6cabdd26 55%,#ffffff1f);border:1px solid #ffffff3a;box-shadow:inset 0 2px 3px #ffffff55,inset 0 -6px 14px #6cabdd40,0 4px 16px #0008;transition:transform .6s var(--spring)}
+nav button,nav button:active:not(:disabled){box-shadow:none;border:0;background:none}
+nav.morph::before{animation:liquid .6s ease-out}
+@keyframes liquid{35%{scale:1.35 .84}65%{scale:.94 1.06}}
+.enter>*{animation:rise .65s var(--spring) backwards}
+.enter>.bar{animation-name:fade}
+.enter>:nth-child(2){animation-delay:.05s}.enter>:nth-child(3){animation-delay:.1s}.enter>:nth-child(4){animation-delay:.15s}.enter>:nth-child(5){animation-delay:.2s}.enter>:nth-child(n+6){animation-delay:.25s}
+@keyframes rise{from{opacity:0;transform:perspective(700px) translate3d(calc(var(--dir,1)*60px),24px,0) rotateY(calc(var(--dir,1)*-18deg)) scale(.9)}}
+.sheet{animation:sheetin .55s var(--spring)}
+@keyframes sheetin{from{transform:translateY(100%) scale(.9)}}
+#toast{animation:pop .5s var(--spring);border-radius:30px}
+@keyframes pop{from{opacity:0;scale:.6}}
+.cf{position:fixed;left:50%;bottom:20%;width:8px;height:14px;border-radius:2px;z-index:120;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 <main id="app"></main>
@@ -373,7 +407,7 @@ function finish(){
   matchToTour(S.matches[S.matches.length-1]);
  }
  mp={mid:L.id};openRes(L.id);
- S.live=null;save();busy=false;render();toast('Match saved')
+ S.live=null;save();busy=false;render();toast('Match saved');party()
 }
 function resetBoard(){
  const c=S.matches.filter(m=>!m.nb);if(!c.length){toast('Nothing to reset');return}
@@ -458,7 +492,7 @@ function vBoard(){
  return h+`<div class="p"><button style="width:100%;color:var(--r)" data-a="reset">Reset leaderboard</button></div>`
 }
 const outc=r=>r.gf>r.ga?'W':r.gf<r.ga?'L':'D';
-const board=m=>{const r=m.res;if(!r)return'';const us=['My team',r.gf],th=[r.opp||'Opponent',r.ga],[x,y]=r.ha==='A'?[th,us]:[us,th];
+const board=m=>{const r=m.res;if(!r)return'';const us=['Man City',r.gf],th=[r.opp||'Opponent',r.ga],[x,y]=r.ha==='A'?[th,us]:[us,th];
  return`<div class="sb ${outc(r)}"><span>${esc(x[0])}</span><b>${x[1]}<i></i>${y[1]}</b><span>${esc(y[0])}</span><small>${r.ha==='A'?'Away':'Home'}, ${{W:'won',D:'drawn',L:'lost'}[outc(r)]}</small></div>`};
 function vHistory(){
  let h='<h2>Match history</h2><button data-a="back" style="margin-bottom:10px">← Leaderboard</button>';
@@ -469,18 +503,19 @@ function vHistory(){
  const list=[...S.matches].reverse().filter(m=>hf==='all'||m.res&&(outc(m.res)===hf||m.res.ha===hf));
  if(!list.length)h+='<div class="empty">No matches here yet. Open a match to add its result.</div>';
  for(const m of list){const g=m.players.reduce((t,r)=>t+r.g,0),a=m.players.reduce((t,r)=>t+r.a,0);
-  h+=`<div class="mr"><button class="mi" data-a="match" data-id="${m.id}"><div><b>${esc(mtitle(m))}${m.et?' <span class="chip">ET</span>':''}</b><small>${m.title?'Match #'+m.no+', ':''}${fmt(m.date)}</small></div><div class="s"><em>${g} G</em> <u>${a} A</u></div></button><button class="mrn" data-a="mren" data-id="${m.id}" aria-label="Rename match">✎</button></div>${board(m)}`}
+  h+=`<div class="mr"><button class="mi" data-a="match" data-id="${m.id}"><div><b>${esc(mtitle(m))}${m.et?' <span class="chip">ET</span>':''}</b><small>${m.title?'Match #'+m.no+', ':''}${fmt(m.date)}</small></div><div class="s"><em>${g} G</em> <u>${a} A</u></div></button><button class="mrn" data-a="mren" data-id="${m.id}" aria-label="Rename match">✎</button></div>`}
  return h}
 /* ----- result sheet ----- */
 function openRes(mid){const m=S.matches.find(x=>x.id===mid);if(!m)return;const r=m.res||{};
- rs={mid,ha:r.ha||'H',opp:r.opp||'',gf:r.gf??m.players.reduce((t,p)=>t+p.g,0),ga:r.ga??0}}
+ rs={mid,comp:m.tid||(m.res?'':S.ltid||''),ha:r.ha||'H',opp:r.opp||'',gf:r.gf??m.players.reduce((t,p)=>t+p.g,0),ga:r.ga??0}}
 function vRes(){const m=S.matches.find(x=>x.id===rs.mid);if(!m)return'';
  const step=(k,l)=>`<div class="stp"><label for="r${k}">${l}</label><input id="r${k}" data-r="${k}" type="number" inputmode="numeric" min="0" max="99" value="${rs[k]}"><div><button data-a="rsstep" data-id="${k}:-1" aria-label="${l} minus one">−</button><button data-a="rsstep" data-id="${k}:1" aria-label="${l} plus one">+</button></div></div>`;
  const opps=[...new Set(S.matches.map(x=>x.res&&x.res.opp).filter(Boolean))];
  return`<div class="ov" data-a="rsx"><div class="sheet res"><div class="sh"><b style="font-size:20px">Full time</b><span class="dim">${esc(mtitle(m))}</span><button data-a="rsx" aria-label="Close">✕</button></div>
  <div class="ha ${rs.ha}"><button data-a="rsha" data-id="H">Home</button><button data-a="rsha" data-id="A">Away</button></div>
- <div class="stps">${step('gf','My team goals')}${step('ga','Opponent goals')}</div>
+ <div class="stps">${step('gf','Man City goals')}${step('ga','Opponent goals')}</div>
  <input id="ropp" data-r="opp" list="opps" maxlength="30" placeholder="Opponent team name" value="${esc(rs.opp)}" autocomplete="off"><datalist id="opps">${opps.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>
+ <div class="tsel"><span>Competition</span><select data-r="comp" aria-label="Competition"><option value="">None</option>${S.tours.filter(t=>!t.arc||t.id===rs.comp).map(t=>`<option value="${t.id}"${rs.comp===t.id?' selected':''}>${esc(t.name)}</option>`).join('')}${liveTours().some(t=>['pl','premier league'].includes(norm(t.name)))?'':'<option value="+PL">Premier League</option>'}</select></div>
  <button class="pri" data-a="rssave">Save result</button></div></div>`}
 function resAct(a,id,e,b){
  if(a==='hf'){hf=id;render()}
@@ -489,7 +524,7 @@ function resAct(a,id,e,b){
  else if(a==='rsha'){rs.ha=id;b.parentNode.className='ha '+id}
  else if(a==='rsstep'){const[k,d]=id.split(':');rs[k]=clamp((+rs[k]||0)+ +d,0,99);const i=$('#r'+k);i.value=rs[k];i.classList.remove('bump');void i.offsetWidth;i.classList.add('bump')}
  else if(a==='rssave'){const gf=Number(rs.gf),ga=Number(rs.ga);if(![gf,ga].every(v=>String(v).length&&Number.isInteger(v)&&v>=0&&v<=99)){toast('Goals must be 0 to 99');return}
-  const m=S.matches.find(x=>x.id===rs.mid);if(m)m.res={gf,ga,ha:rs.ha,opp:String(rs.opp).trim().replace(/\s+/g,' ')};rs=null;save();render();toast('Result saved')}
+  const m=S.matches.find(x=>x.id===rs.mid);if(m)m.res={gf,ga,ha:rs.ha,opp:String(rs.opp).trim().replace(/\s+/g,' ')};if(m)setComp(m,rs.comp);const fresh=m&&m===S.matches[S.matches.length-1]&&rs.gf>rs.ga;rs=null;save();render();toast('Result saved');if(fresh)party()}
 }
 document.addEventListener('input',e=>{const k=e.target.dataset.r;if(k&&rs)rs[k]=e.target.value});
 /* ---------- pitch drawing (match history + lineup editor) ---------- */
@@ -567,7 +602,7 @@ function linesSVG(){const L=CF().lines;if(L==='none')return'';
  return`<svg class="pln" viewBox="0 0 100 128" preserveAspectRatio="none" aria-hidden="true">${p}</svg>`}
 /* rating badge. v=null with isM shows only the star. inl=true for the small list in the ratings sheet */
 function ratingHTML(v,isM,inl){const C=CF(),P=pal(),band=isM?'motm':v<6?'low':v<7?'mid':v<9?'good':'top',col=P[band],
- txt=isM?(P.tm||P.tx):band==='top'?(P.t9||P.tx):P.tx,filled=C.rstyle==='solid'||C.rstyle==='gradient',tcol=filled?txt:col,val=v==null?'':v.toFixed(1);
+ txt=isM?(P.tm||P.tx):band==='top'?(P.t9||P.tx):P.tx,filled=C.rstyle==='solid'||C.rstyle==='gradient',tcol=filled?txt:col,val=v==null?'':v>=10?'10':v.toFixed(1);
  let sp=isM?C.star:'none';if(C.rshape==='circle'&&(sp==='right'||sp==='left'))sp='top';if(isM&&val===''&&sp==='none')sp='right';
  const sc=C.scol==='auto'?(sp==='top'?(filled?txt:'#0b0b0b'):tcol):C.scol,star=sp==='none'?'':`<i class="rs${sp==='top'?' top':''}" style="color:${sc}">${C.sglyph}</i>`;
  return`<span class="rq sh-${C.rshape} st-${C.rstyle} p-${C.rpos==='bottom'?'bc':C.rpos==='under'?'under':C.rpos==='top'?'tc':C.rpos}${inl?' in':''}" style="--c:${col};--c2:${mixw(col,.28)};--ca:${rgba(col,.2)};--t:${tcol}">${sp==='left'?star:''}${val}${sp==='right'||sp==='top'?star:''}</span>`}
@@ -659,9 +694,19 @@ let saveT=0;
 document.addEventListener('input',e=>{const t=e.target,cc=t.dataset&&t.dataset.cc;if(!cc||t.type!=='color')return;const C=CF();
  if(t.dataset.sub)C.rc[t.dataset.sub]=t.value;else C[cc]=t.value;applyLook();refreshPrev();clearTimeout(saveT);saveT=setTimeout(save,400)});
 function renameMatch(id){const m=S.matches.find(x=>x.id===id);if(!m)return;
- const n=prompt('Match name (leave empty to use "Match #'+m.no+'")',m.title||'');if(n===null)return;
+ const n=prompt('Match name (leave empty to use "'+autoName(m)+'")',m.title||'');if(n===null)return;
  const t=n.trim().replace(/\s+/g,' ').slice(0,40);if(t)m.title=t;else delete m.title;save();render();toast(t?'Match renamed':'Name reset')}
-const mtitle=m=>m.title||'Match #'+m.no;
+const abbr=n=>{const w=String(n).replace(/\b\d[\d\/\-]*/g,'').trim().split(/\s+/);return w.length<2?w[0]||n:w.map(x=>x===x.toUpperCase()?x:x[0].toUpperCase()).join('')};
+/* "Arsenal, PL #1": the number counts matches inside the same competition */
+const autoName=m=>{const o=m.res&&m.res.opp;if(!o)return'Match #'+m.no;const k=m.tid||'',t=S.tours.find(x=>x.id===k),n=S.matches.filter(x=>(x.tid||'')===k&&x.no<=m.no).length;return o+', '+(t?abbr(t.name)+' #':m.comp?m.comp+' #':'Match #')+n};
+const mtitle=m=>m.title||autoName(m);
+function setComp(m,v){
+ if(v==='+PL'){let t=liveTours().find(x=>norm(x.name)==='premier league'||norm(x.name)==='pl');if(!t){t={id:uid(),name:'Premier League'};S.tours.push(t)}v=t.id}
+ if(v===(m.tid||''))return;
+ const b=S.batches.find(x=>x.src==='match'&&(m.bid?x.id===m.bid:(x.tid===m.tid&&x.date===m.date)));
+ if(!v){S.batches=S.batches.filter(x=>x!==b);delete m.tid;delete m.bid;delete m.comp;return}
+ m.comp=abbr(S.tours.find(x=>x.id===v).name);
+ if(b){b.tid=v;m.tid=v;m.bid=b.id}else if(m.lineup){const old=S.ltid;S.ltid=v;matchToTour(m);S.ltid=old;setMotm(m.id,m.motm)}else m.tid=v}
 /* minutes played: starters 90 by default, subs 90 minus the minute they came on */
 function playedMins(lin,subs,T=90){const m={};lin.xi.filter(Boolean).forEach(i=>m[i]=[0,T]);
  (subs||[]).forEach(s=>{if(s.in&&s.min!=null&&!m[s.in])m[s.in]=[s.min,T];if(m[s.out]&&s.min!=null)m[s.out][1]=s.min});
@@ -892,6 +937,16 @@ const pfile=document.createElement('input');pfile.type='file';pfile.accept='imag
 pfile.addEventListener('change',()=>{const f=pfile.files[0],id=photoFor;pfile.value='';if(!f||!id)return;
  pickAvatar(f,d=>{const p=S.players.find(q=>q.id===id);if(!d||!p){toast('Could not use that image');return}p.avatar=d;save();render();toast('Photo saved')})});
 
+/* if Android closes the app in the background, reopen exactly where you left it */
+const UIK='ui-state';
+function keepUI(){try{localStorage.setItem(UIK,JSON.stringify({at:Date.now(),tab,view,sort,hf,ed,modal,mp,rt,rs,cust,imp,sm,am:null,sx:{...sx,undo:null},y:window.scrollY}))}catch(e){}}
+function restoreUI(){try{const u=JSON.parse(localStorage.getItem(UIK));if(!u||Date.now()-u.at>864e5)return null;
+ ({tab,view,sort,hf,ed,modal,mp,rt,rs,cust,imp,sm}=u);sx=u.sx;return u}catch(e){return null}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)keepUI()});addEventListener('pagehide',keepUI);
+let lastTab=0;
+function party(){if(calm())return;const c=['#f5c451','#fff','#6cabdd','#22c55e'];for(let i=0;i<70;i++){const e=document.createElement('i');e.className='cf';e.style.background=c[i%4];document.body.appendChild(e);
+ const x=(Math.random()-.5)*innerWidth*1.1,y=-(innerHeight*(.25+Math.random()*.55));
+ e.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${x*.7}px,${y}px) rotate(${Math.random()*720}deg)`,opacity:1,offset:.45},{transform:`translate(${x}px,${innerHeight*.15}px) rotate(${Math.random()*1440}deg)`,opacity:0}],{duration:1500+Math.random()*900,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>e.remove()}}
 function render(){
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
  const y=window.scrollY,np=$('#np')&&$('#np').value,cf=$('#cf')&&$('#cf').value;
@@ -901,6 +956,7 @@ function render(){
  if(cf&&$('#cf'))$('#cf').value=cf;
  if(tab==='live'||cust)window.scrollTo(0,y);
  const vk=[tab,view,sx.tid,sx.arc,sx.view,!!ed,!!cust,hf].join();
+ const ti=['live','board','stats','players'].indexOf(tab);if(ti!==lastTab){app.style.setProperty('--dir',ti>lastTab?1:-1);lastTab=ti;const nv=$('#nav');nv.classList.remove('morph');void nv.offsetWidth;nv.classList.add('morph')}
  if(vk!==lastView){lastView=vk;app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');countUp()}
  $('#nav').style.setProperty('--i',['live','board','stats','players'].indexOf(tab));
  const sheet=[!!modal,!!sm,!!mp,!!rt,!!rs,!!am].join();$('#modal').classList.toggle('still',sheet===render.sheet);render.sheet=sheet;
@@ -911,9 +967,9 @@ const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function countUp(){if(calm())return;app.querySelectorAll('.card b,.num').forEach(el=>{const t=el.textContent;if(!/^\d+$/.test(t)||+t<2)return;const t0=performance.now();
  const f=now=>{const k=Math.min(1,(now-t0)/600);el.textContent=Math.round(t*(1-Math.pow(1-k,3)));if(k<1&&el.isConnected)requestAnimationFrame(f)};requestAnimationFrame(f)})}
 /* ripple + floating +1 live on <body> so re-renders don't cut them off */
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.disabled||calm())return;
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.disabled||b.matches('.pb')||calm())return;
  const fx=(c,t)=>{const i=document.createElement('i');i.className=c;i.textContent=t||'';i.style.left=e.clientX+'px';i.style.top=e.clientY+'px';document.body.appendChild(i);setTimeout(()=>i.remove(),700)};
- fx('rip');if(b.matches('.pb'))fx('plus '+(b.classList.contains('g')?'g':'a'),'+1')});
+ fx('rip')});
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
@@ -1017,7 +1073,7 @@ function tAgg(tid){
  S.xstats.forEach(e=>{if(ok(e.tid)){const Mq=S.metrics.find(q=>q.id===e.mid);for(const p in e.vals){if(!e.vals[p]&&Mq&&Mq.agg==='avg')continue;const r=get(p),x=r.x[e.mid]||(r.x[e.mid]={s:0,n:0});x.s+=e.vals[p];x.n++}}});
  return[...m.values()]}
 const xv=(r,mid)=>{const x=r.x[mid],M=S.metrics.find(q=>q.id===mid);return x&&M?(M.agg==='sum'?x.s:x.s/x.n):null};
-const fxv=(v,M)=>v==null?'–':M.agg==='sum'?String(Math.round(v*100)/100):v.toFixed(2);
+const fxv=(v,M)=>v==null?'–':M.agg==='sum'?String(Math.round(v*100)/100):Math.round(v*100)>=1000&&Math.round(v*100)<1001?'10':v.toFixed(2);
 const cell=(r,k)=>k==='ga'?r.g+r.a:r[k];
 function metricAvg(rows,q){let s=0,n=0;rows.forEach(r=>{const x=r.x[q.id];if(x){s+=x.s;n+=x.n}});return n?(q.agg==='sum'?s:s/n):null}
 
@@ -1226,7 +1282,8 @@ document.addEventListener('change',e=>{if(e.target.id==='lt'){S.ltid=e.target.va
  if(d&&Array.isArray(d.players)){S=d;S.matches=S.matches||[]}
  migrate();
  if(FS()&&(S.players.length||S.matches.length))save();
- render();
+ const u=restoreUI();if(u)lastView=[tab,view,sx.tid,sx.arc,sx.view,!!ed,!!cust,hf].join(),lastTab=['live','board','stats','players'].indexOf(tab);
+ render();if(u)window.scrollTo(0,u.y||0);
 })();
 </script>
 </body>
