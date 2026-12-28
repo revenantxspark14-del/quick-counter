@@ -156,6 +156,8 @@ button.gold,.btns .fin,button.pri{background:linear-gradient(135deg,#f3dc9a,#c8a
 .pl{width:calc(var(--av)*2.5);text-align:center;color:var(--ptx,#fff)}
 .pitch .pl{position:absolute;transform:translate(-50%,-50%);z-index:1}
 .pitch.ed .pl{touch-action:none;cursor:grab}
+.pitch.ed .pl.lift{z-index:5;opacity:.9}.pl.drop .av{box-shadow:0 0 0 4px #f5c451}
+.bstrip{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.bstrip button{touch-action:none;padding:8px 12px}.bstrip .on{outline:2px solid #f5c451}.bstrip .lift{position:relative;z-index:6;transition:none}
 .fw{position:relative;width:var(--av);height:var(--av);margin:0 auto}
 .av{width:100%;height:100%;border-radius:var(--avr,50%);background:var(--avbg,#343436);border:var(--avbw,0px) solid var(--avbc,#fff);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:calc(var(--av)*.33);letter-spacing:.02em;color:#fff}
 .av.im{background-size:cover;background-position:center;background-repeat:no-repeat;font-size:0}
@@ -762,8 +764,9 @@ function vEditor(){
  <div class="f" style="margin:0 0 6px"><button data-a="plan-ren" style="flex:1">✎ Rename plan</button><button data-a="plan-del" style="flex:1;color:var(--r)">Delete plan</button></div>`)
  +`<h2>Formation</h2><div class="fchips">${FORMS.map(f=>`<button class="${f===l.formation?'on':''}" data-a="ed-form" data-id="${f}">${f}</button>`).join('')}</div>
  <div class="f" style="margin-top:8px"><input id="cf" placeholder="Custom, e.g. 4-2-1-3 (adds up to 10)" autocomplete="off"><button data-a="ed-custom">Apply</button></div>
- <div class="mu" style="margin:10px 0">Tap a spot, then tap <b>XI</b> on a player to put him there. Tap two spots to swap. Drag a spot to move it.</div>`
+ <div class="mu" style="margin:10px 0">Tap a spot, then tap <b>XI</b> on a player to put him there. Drag a player onto another to swap, or tap one then the other. Bench names under the pitch work the same way. Drag to empty grass to move a spot.</div>`
  +pitchHTML(l,empty,ed)+
+ `<div class="bstrip">${l.bench.map(i=>`<button class="${ed.pick===i?'on':''}" data-b="${i}">${esc(nm(i))}</button>`).join('')}</div>`+
  `<div class="f" style="margin-top:8px"><button data-a="ed-reset" style="flex:1">Reset positions</button><button data-a="ed-auto" style="flex:1">Auto-fill from list</button></div>
  <div class="sh"><b>Starting XI</b><span class="dim">${n}/11</span></div>${l.xi.filter(Boolean).map(er).join('')||'<div class="mu">Nobody yet.</div>'}
  <div class="sh"><b>Bench</b><span class="dim">${l.bench.length}/12</span></div>${l.bench.map(er).join('')||'<div class="mu">Nobody yet.</div>'}
@@ -807,19 +810,25 @@ function planDel(){const ps=plans();if(ps.length<2){toast('You need at least one
  const P=ps.find(q=>q.id===ed.pid);if(!P||!confirm('Delete '+P.name+'?'))return;
  S.plans=ps.filter(q=>q.id!==P.id);if(S.plan===P.id){S.plan=S.plans[0].id;S.once=null}
  edLoad(plans().find(q=>q.id===S.plan));save();toast('Game plan deleted')}
-/* drag a spot on the editor pitch; a tap selects it */
+/* editor: drag or tap to swap players (pitch and bench); drag onto empty grass to move a spot */
 let drag=null;
-document.addEventListener('pointerdown',e=>{const el=ed&&e.target.closest('.pitch.ed .pl');if(!el)return;
- drag={el,i:+el.dataset.s,x:e.clientX,y:e.clientY,r:el.parentElement.getBoundingClientRect(),moved:false,id:e.pointerId};try{el.setPointerCapture(e.pointerId)}catch(_){}});
-document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;
- if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;drag.moved=true;
- drag.px=clamp((e.clientX-drag.r.left)/drag.r.width*100,8,92);drag.py=clamp((e.clientY-drag.r.top)/drag.r.height*100,5,95);
- drag.el.style.left=drag.px+'%';drag.el.style.top=drag.py+'%'});
-document.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;
- if(d.moved)ed.l.pos[d.i]=[r1(d.px),r1(d.py)];
- else{const l=ed.l,s=ed.sel;if(s==null)ed.sel=d.i;else if(s===d.i)ed.sel=null;else{[l.xi[s],l.xi[d.i]]=[l.xi[d.i],l.xi[s]];ed.sel=null}}
+function edSwap(a,b){const l=ed.l;[l.xi[a],l.xi[b]]=[l.xi[b],l.xi[a]]}
+function dropSpot(x,y,skip){let best=null,d=1e9;document.querySelectorAll('.pitch.ed .pl').forEach(el=>{if(el===skip)return;const r=el.querySelector('.av').getBoundingClientRect(),k=Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2);if(k<d&&k<r.width*.9){d=k;best=el}});return best}
+const unmark=()=>document.querySelectorAll('.drop').forEach(e=>e.classList.remove('drop'));
+document.addEventListener('pointerdown',e=>{if(!ed||drag)return;const el=e.target.closest('.pitch.ed .pl,[data-b]');if(!el)return;
+ drag={el,b:el.dataset.b,i:+el.dataset.s,x:e.clientX,y:e.clientY,moved:false,id:e.pointerId};try{el.setPointerCapture(e.pointerId)}catch(_){}});
+document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(!drag.moved&&Math.hypot(dx,dy)<12)return;drag.moved=true;drag.el.classList.add('lift');drag.el.style.translate=dx+'px '+dy+'px';
+ unmark();const t=dropSpot(e.clientX,e.clientY,drag.el);if(t)t.classList.add('drop')});
+document.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(!ed)return;const l=ed.l,t=dropSpot(e.clientX,e.clientY,d.el);
+ if(d.b){if(d.moved){if(t){ed.sel=+t.dataset.s;edPlace(d.b)}ed.pick=null}
+  else if(ed.sel!=null){edPlace(d.b);ed.pick=null}else ed.pick=ed.pick===d.b?null:d.b}
+ else if(d.moved){if(t)edSwap(d.i,+t.dataset.s);else{const r=d.el.parentElement.getBoundingClientRect(),p=(e.clientX-r.left)/r.width*100,q=(e.clientY-r.top)/r.height*100;
+   if(p>=0&&p<=100&&q>=0&&q<=100){const o=l.pos[d.i]||formPos(l.formation)[d.i];l.pos[d.i]=[r1(clamp(o[0]+(e.clientX-d.x)/r.width*100,8,92)),r1(clamp(o[1]+(e.clientY-d.y)/r.height*100,5,95))]}}ed.sel=ed.pick=null}
+ else if(ed.pick&&l.bench.includes(ed.pick)){ed.sel=d.i;edPlace(ed.pick);ed.pick=null}
+ else{const sl=ed.sel;if(sl==null)ed.sel=d.i;else{if(sl!==d.i)edSwap(sl,d.i);ed.sel=null}}
  render()});
-document.addEventListener('pointercancel',()=>{drag=null});
+document.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id){drag=null;render()}});
 
 /* ---------- player popup: sub out / sub on ---------- */
 function vModal(){
@@ -958,6 +967,7 @@ function render(){
  const vk=[tab,view,sx.tid,sx.arc,sx.view,!!ed,!!cust,hf].join();
  const ti=['live','board','stats','players'].indexOf(tab);if(ti!==lastTab){app.style.setProperty('--dir',ti>lastTab?1:-1);lastTab=ti;const nv=$('#nav');nv.classList.remove('morph');void nv.offsetWidth;nv.classList.add('morph')}
  if(vk!==lastView){lastView=vk;app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');countUp()}
+ else app.classList.remove('enter');
  $('#nav').style.setProperty('--i',['live','board','stats','players'].indexOf(tab));
  const sheet=[!!modal,!!sm,!!mp,!!rt,!!rs,!!am].join();$('#modal').classList.toggle('still',sheet===render.sheet);render.sheet=sheet;
  $('#modal').innerHTML=(modal?vModal():'')+(sm?vSM():'')+(mp&&!rs?vMotm():'')+(rs?vRes():'')+(am&&tab==='stats'?vArc():'')+(rt?vRate():'')
@@ -1057,7 +1067,7 @@ const NK=['app','g','a','hat','motm'],KEYS=['g','a','ga','app','gapm','hat','mot
 const COLS=[['app','App'],['g','G'],['a','A'],['ga','G+A'],['hat','HT'],['motm','MOTM']];
 const HMAP={goals:'g',goal:'g',g:'g',assists:'a',assist:'a',a:'a',app:'app',apps:'app',appearances:'app',mp:'app','g+a':'ga',ga:'ga',gapm:'gapm',hattrick:'hat',hattricks:'hat','hat-trick':'hat','hat-tricks':'hat',hat:'hat',ht:'hat',motm:'motm',mom:'motm'};
 /* column order for the main Stats table only (never affects import) */
-function colList(){const all=[...COLS,...S.metrics.map(q=>[q.id,q.name])],by=new Map(all.map(c=>[c[0],c])),out=[];
+function colList(){const all=[...COLS,...AUTO,...shownM().map(q=>[q.id,q.name])],by=new Map(all.map(c=>[c[0],c])),out=[];
  (S.scols||[]).forEach(k=>{if(by.has(k)){out.push(by.get(k));by.delete(k)}});by.forEach(c=>out.push(c));return out}
 const tn=id=>(S.tours.find(t=>t.id===id)||{name:'?'}).name;
 function migrate(){
@@ -1067,14 +1077,25 @@ function migrate(){
 const arcOf=tid=>(S.tours.find(t=>t.id===tid)||{}).arc||null;
 const liveTours=()=>S.tours.filter(t=>!t.arc),scopeTours=()=>S.tours.filter(t=>(t.arc||null)===sx.arc);
 /* totals per player for one tournament (or 'all' in the current season / archive) */
+/* minutes and ratings worked out from match history; "All" also counts matches with no tournament */
+const AUTO=[['min','Mins'],['rt','Rating']];
+const isRt=q=>q.agg==='avg'&&/^(match )?ratings?$/i.test(q.name.trim()),shownM=()=>S.metrics.filter(q=>!isRt(q));
+function matchAuto(tid,get){S.matches.forEach(m=>{
+ const t=m.tid&&S.tours.find(t=>t.id===m.tid);
+ if(tid==='all'?(m.tid?!t||arcOf(t.id)!==sx.arc:!!sx.arc):m.tid!==tid)return;
+ if(m.lineup){const mins=playedMins(m.lineup,m.lineup.subs,m.et?120:90);for(const p in mins){const r=get(p);r.min=(r.min||0)+mins[p]}}
+ for(const p in m.ratings||{}){const r=get(p);r.rs=(r.rs||0)+m.ratings[p];r.rn=(r.rn||0)+1}})}
+const autoTxt=(r,k)=>k==='min'?r.min||0:!r.rn?'–':Math.round(r.rs/r.rn*10)===100?'10':(r.rs/r.rn).toFixed(1);
 function tAgg(tid){
  const m=new Map(),get=id=>{let r=m.get(id);if(!r){r={id,app:0,g:0,a:0,hat:0,motm:0,x:{}};m.set(id,r)}return r},ok=t=>tid==='all'?arcOf(t)===sx.arc:t===tid;
  S.batches.forEach(b=>{if(ok(b.tid))b.rows.forEach(w=>{const r=get(w.p);NK.forEach(k=>r[k]+=w[k]||0)})});
  S.xstats.forEach(e=>{if(ok(e.tid)){const Mq=S.metrics.find(q=>q.id===e.mid);for(const p in e.vals){if(!e.vals[p]&&Mq&&Mq.agg==='avg')continue;const r=get(p),x=r.x[e.mid]||(r.x[e.mid]={s:0,n:0});x.s+=e.vals[p];x.n++}}});
+ matchAuto(tid,get);
+ const im=S.metrics.filter(isRt);m.forEach(r=>{if(r.rn)return;im.forEach(q=>{const x=r.x[q.id];if(x){r.rs=(r.rs||0)+x.s;r.rn=(r.rn||0)+x.n}})});
  return[...m.values()]}
 const xv=(r,mid)=>{const x=r.x[mid],M=S.metrics.find(q=>q.id===mid);return x&&M?(M.agg==='sum'?x.s:x.s/x.n):null};
 const fxv=(v,M)=>v==null?'–':M.agg==='sum'?String(Math.round(v*100)/100):Math.round(v*100)>=1000&&Math.round(v*100)<1001?'10':v.toFixed(2);
-const cell=(r,k)=>k==='ga'?r.g+r.a:r[k];
+const cell=(r,k)=>k==='ga'?r.g+r.a:k==='min'?r.min||0:k==='rt'?(r.rn?r.rs/r.rn:-1):r[k];
 function metricAvg(rows,q){let s=0,n=0;rows.forEach(r=>{const x=r.x[q.id];if(x){s+=x.s;n+=x.n}});return n?(q.agg==='sum'?s:s/n):null}
 
 /* ----- parsing ----- */
@@ -1123,27 +1144,29 @@ function tsel(){if(!liveTours().length)return'';
 function vStats(){
  if(sx.view==='import')return vImport();
  if(sx.tid!=='all'&&!scopeTours().some(t=>t.id===sx.tid))sx.tid='all';
- const tid=sx.tid,M=S.metrics,K=sx.sort,A=S.archives.find(x=>x.id===sx.arc),TS=scopeTours();
+ if(S.metrics.some(q=>q.id===sx.sort&&isRt(q)))sx.sort='rt';
+ const tid=sx.tid,M=shownM(),K=sx.sort,A=S.archives.find(x=>x.id===sx.arc),TS=scopeTours();
  let h=`<div class="hdr"><h2>${A?'🗄 '+esc(A.name):'Stats'}</h2>${A?'<button data-a="aback">← Back</button>':'<button class="gold" data-a="simp">+ Import</button>'}</div>
  ${sx.undo?`<div class="ub"><span>${esc(sx.undo.msg)}</span><span style="display:flex;gap:6px"><button data-a="sundo">Undo</button><button data-a="sudis" aria-label="Dismiss">✕</button></span></div>`:''}<div class="chips"><button data-a="stid" data-id="all" class="${tid==='all'?'on':''}">All</button>${TS.map(t=>`<button data-a="stid" data-id="${t.id}" class="${tid===t.id?'on':''}">${esc(t.name)}</button>`).join('')}${A?'':'<button data-a="snew">+ New</button>'}</div>`;
- if(!TS.length)return h+'<div class="empty">No current tournaments.<br>Tap <b>+ New</b> to start one.</div>'+vArcList();
+ if(!TS.length&&!tAgg('all').length)return h+'<div class="empty">No current tournaments.<br>Tap <b>+ New</b> to start one.</div>'+vArcList();
  const rows=tAgg(tid),sum=k=>rows.reduce((s,r)=>s+r[k],0);
  const val=r=>M.some(q=>q.id===K)?(xv(r,K)??-1):cell(r,K);
  rows.sort((p,q)=>val(q)-val(p)||(q.g+q.a)-(p.g+p.a)||nm(p.id).localeCompare(nm(q.id)));
  h+=`<div class="kpi"><div class="card"><b>${rows.length}</b><span>Players</span></div><div class="card"><b style="color:var(--g)">${sum('g')}</b><span>Goals</span></div><div class="card"><b style="color:var(--a)">${sum('a')}</b><span>Assists</span></div>
  <div class="card"><b>${sum('app')}</b><span>Apps</span></div><div class="card"><b>${sum('motm')}</b><span>MOTM</span></div><div class="card"><b>${sum('hat')}</b><span>Hat-tricks</span></div>
+ <div class="card gd"><b>${autoTxt(rows.reduce((t,r)=>({rs:t.rs+(r.rs||0),rn:t.rn+(r.rn||0)}),{rs:0,rn:0}),'rt')}</b><span>Rating avg</span></div>
  ${M.map(q=>`<div class="card gd"><b>${fxv(metricAvg(rows,q),q)}</b><span>${esc(q.name)} ${q.agg==='sum'?'total':'avg'}</span></div>`).join('')}</div>`;
  if(tid==='all'){
   h+='<div class="sec">Tournaments</div>';
   TS.forEach(t=>{const r=tAgg(t.id),g=r.reduce((s,x)=>s+x.g,0),a=r.reduce((s,x)=>s+x.a,0);
    h+=`<button class="tc" data-a="stid" data-id="${t.id}"><div><b>${esc(t.name)}</b><small>${r.length} players</small></div><div class="s"><em>${g} G</em> · <u>${a} A</u>${M.map(q=>{const v=metricAvg(r,q);return v==null?'':` · <i>${fxv(v,q)}</i>`}).join('')}</div></button>`})}
- h+=`<div class="sec">${tid==='all'?(A?'Whole season':'Combined — all tournaments'):esc(tn(tid))}</div><div class="chips sm">${[['ga','G+A'],['g','Goals'],['a','Assists'],['app','Apps'],['motm','MOTM'],['hat','Hat-tricks'],...M.map(q=>[q.id,q.name])].map(([k,l])=>`<button data-a="ssort" data-id="${k}" class="${K===k?'on':''}">${esc(l)}</button>`).join('')}</div>`;
+ h+=`<div class="sec">${tid==='all'?(A?'Whole season':'Combined — all tournaments'):esc(tn(tid))}</div><div class="chips sm">${[['ga','G+A'],['g','Goals'],['a','Assists'],['app','Apps'],['motm','MOTM'],['hat','Hat-tricks'],...AUTO,...M.map(q=>[q.id,q.name])].map(([k,l])=>`<button data-a="ssort" data-id="${k}" class="${K===k?'on':''}">${esc(l)}</button>`).join('')}</div>`;
  if(!rows.length)return h+'<div class="empty">No stats here yet.<br>Tap <b>+ Import</b> to paste from your sheet.</div>'+vFoot(tid);
  const hl=k=>k===K||(K==='ga'&&k==='ga')?' hl':'',CL=colList();
  if(sx.cedit)h+=`<div class="cpn"><div class="ct">Reorder table columns (this page only)</div>${CL.map(([k,l],i)=>`<div class="pr"><b>${esc(l)}</b><button data-a="scup" data-id="${esc(k)}" aria-label="Move ${esc(l)} left"${i?'':' disabled'}>▲</button><button data-a="scdn" data-id="${esc(k)}" aria-label="Move ${esc(l)} right"${i<CL.length-1?'':' disabled'}>▼</button></div>`).join('')}<div class="cf"><button data-a="scrst">Reset</button><button class="gold" data-a="scols">Done</button></div></div>`;
  else h+='<div class="cbar"><button data-a="scols">⇅ Columns</button></div>';
  h+=`<div class="tw"><table class="stt"><thead><tr><th class="rk">#</th><th>Player</th>${CL.map(([k,l])=>`<th class="${hl(k).trim()}">${esc(l)}</th>`).join('')}</tr></thead><tbody>`;
- rows.forEach((r,i)=>{h+=`<tr data-a="sp" data-id="${r.id}"><td class="rk${i<3?' m'+(i+1):''}">${i+1}</td><td>${esc(nm(r.id))}</td>${CL.map(([k])=>{const q=M.find(m=>m.id===k);if(!q)return`<td class="${hl(k).trim()}">${cell(r,k)}</td>`;const v=xv(r,k);return`<td class="${(hl(k)+(v==null?' nl':'')).trim()}">${fxv(v,q)}</td>`}).join('')}</tr>`});
+ rows.forEach((r,i)=>{h+=`<tr data-a="sp" data-id="${r.id}"><td class="rk${i<3?' m'+(i+1):''}">${i+1}</td><td>${esc(nm(r.id))}</td>${CL.map(([k])=>{const q=M.find(m=>m.id===k);if(!q)return`<td class="${hl(k).trim()}">${k==='min'||k==='rt'?autoTxt(r,k):cell(r,k)}</td>`;const v=xv(r,k);return`<td class="${(hl(k)+(v==null?' nl':'')).trim()}">${fxv(v,q)}</td>`}).join('')}</tr>`});
  return h+'</tbody></table></div><button data-a="scopy" style="width:100%;margin-top:8px">Copy to Sheets</button><div class="mu" style="margin-top:8px;font-size:12.5px">Tap a player for a per-tournament breakdown.</div>'+vFoot(tid)}
 function vArcList(){if(sx.arc||!S.archives.length&&!liveTours().length)return'';
  return`<div class="sec">Archive</div>`+S.archives.map(x=>`<button class="tc" data-a="aopen" data-id="${x.id}"><div><b>🗄 ${esc(x.name)}</b><small>${S.tours.filter(t=>t.arc===x.id).length} tournaments</small></div></button>`).join('')+(liveTours().length?'<button data-a="anew" style="width:100%;margin-top:4px">Archive tournaments</button>':'')}
@@ -1184,10 +1207,10 @@ function vManage(tid){
  +((bs.length||xs.length)?`<div class="sec">Import history</div>`+bs.map(b=>`<div class="pr"><span>${esc(b.label||'Stats')} <span class="dim">· ${d(b.date)} · ${b.rows.length} players</span></span><span style="display:flex;gap:6px"><button data-a="sbedit" data-id="${b.id}" style="height:34px;padding:0 12px">Edit</button><button class="d" data-a="sbdel" data-id="${b.id}">Delete</button></span></div>`).join('')
  +xs.map(e=>{const M=S.metrics.find(q=>q.id===e.mid);return`<div class="pr"><span>${esc(M?M.name:'?')}${e.label?' · '+esc(e.label):''} <span class="dim">· ${d(e.date)} · ${Object.keys(e.vals).length} players</span></span><span style="display:flex;gap:6px"><button data-a="sxedit" data-id="${e.id}" style="height:34px;padding:0 12px">Edit</button><button class="d" data-a="sxdel" data-id="${e.id}">Delete</button></span></div>`}).join(''):'')}
 function vSM(){
- const id=sm,M=S.metrics,per=scopeTours().map(t=>[t.name,tAgg(t.id).find(r=>r.id===id)]).filter(x=>x[1]),all=tAgg('all').find(r=>r.id===id);
- const tr=(n,r,c)=>`<tr class="${c||''}"><td class="rk"></td><td>${esc(n)}</td>${COLS.map(([k])=>`<td>${cell(r,k)}</td>`).join('')}${M.map(q=>`<td>${fxv(xv(r,q.id),q)}</td>`).join('')}</tr>`;
+ const id=sm,M=shownM(),per=scopeTours().map(t=>[t.name,tAgg(t.id).find(r=>r.id===id)]).filter(x=>x[1]),all=tAgg('all').find(r=>r.id===id);
+ const tr=(n,r,c)=>`<tr class="${c||''}"><td class="rk"></td><td>${esc(n)}</td>${COLS.map(([k])=>`<td>${cell(r,k)}</td>`).join('')}${AUTO.map(([k])=>`<td>${autoTxt(r,k)}</td>`).join('')}${M.map(q=>`<td>${fxv(xv(r,q.id),q)}</td>`).join('')}</tr>`;
  return`<div class="ov" data-a="smclose"><div class="sheet"><div class="sh"><b style="font-size:19px">${esc(nm(id))}</b><span class="dim"></span><button data-a="smclose" aria-label="Close">✕</button></div>
- ${all?`<div class="tw"><table class="stt"><thead><tr><th class="rk"></th><th>Tournament</th>${COLS.map(([,l])=>`<th>${l}</th>`).join('')}${M.map(q=>`<th>${esc(q.name)}</th>`).join('')}</tr></thead><tbody>${per.map(([n,r])=>tr(n,r)).join('')}${per.length>1?tr('Combined',all,'tot'):''}</tbody></table></div>`:'<p class="mu">No tournament stats for this player.</p>'}</div></div>`}
+ ${all?`<div class="tw"><table class="stt"><thead><tr><th class="rk"></th><th>Tournament</th>${[...COLS,...AUTO].map(([,l])=>`<th>${l}</th>`).join('')}${M.map(q=>`<th>${esc(q.name)}</th>`).join('')}</tr></thead><tbody>${per.map(([n,r])=>tr(n,r)).join('')}${per.length>1?tr('Combined',all,'tot'):''}</tbody></table></div>`:'<p class="mu">No tournament stats for this player.</p>'}</div></div>`}
 function vImport(){
  if(!imp)return'';const I=imp,P=I.prev,st=I.kind==='stats';
  let h=`<div class="bar"><div class="st"><b>${I.edit?'Edit import':'Import stats'}</b><span></span></div><div class="btns"><button data-a="scancel">Cancel</button><button class="fin" data-a="sprev">Preview</button></div></div>
