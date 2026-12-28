@@ -156,6 +156,7 @@ button.gold,.btns .fin,button.pri{background:linear-gradient(135deg,#f3dc9a,#c8a
 .pl{width:calc(var(--av)*2.5);text-align:center;color:var(--ptx,#fff)}
 .pitch .pl{position:absolute;transform:translate(-50%,-50%);z-index:1}
 .pitch.ed .pl{touch-action:none;cursor:grab}
+.esr{display:grid;grid-template-columns:1fr 44px 44px 50px 56px;gap:6px;align-items:center;margin-bottom:6px;text-align:center}.esr span{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sheet .esr input{padding:8px 2px;text-align:center;width:100%}
 .pitch.ed .pl.lift{z-index:5;opacity:.9}.pl.drop .av{box-shadow:0 0 0 4px #f5c451}
 .bstrip{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.bstrip button{touch-action:none;padding:8px 12px}.bstrip .on{outline:2px solid #f5c451}.bstrip .lift{position:relative;z-index:6;transition:none}
 .fw{position:relative;width:var(--av);height:var(--av);margin:0 auto}
@@ -529,6 +530,38 @@ function resAct(a,id,e,b){
   const m=S.matches.find(x=>x.id===rs.mid);if(m)m.res={gf,ga,ha:rs.ha,opp:String(rs.opp).trim().replace(/\s+/g,' ')};if(m)setComp(m,rs.comp);const fresh=m&&m===S.matches[S.matches.length-1]&&rs.gf>rs.ga;rs=null;save();render();toast('Result saved');if(fresh)party()}
 }
 document.addEventListener('input',e=>{const k=e.target.dataset.r;if(k&&rs)rs[k]=e.target.value});
+/* ---------- edit a finished match's stats ---------- */
+let es=null;
+const esT=m=>m.et?120:90,matchMins=m=>({...(m.lineup?playedMins(m.lineup,m.lineup.subs,esT(m)):{}),...(m.mins||{})});
+const editBtn=m=>`<button class="mrow" data-a="esopen" data-id="${m.id}"><span>✎ Edit stats</span><span class="dim">Goals, assists, minutes, ratings</span></button>`;
+function esRow(m,id){const r=m.players.find(r=>r.id===id)||{g:0,a:0},mi=matchMins(m)[id],rt=(m.ratings||{})[id];
+ const f=(k,v,l)=>`<input data-k="${k}" value="${v??''}" inputmode="${k==='rt'?'decimal':'numeric'}" autocomplete="off" aria-label="${esc(nm(id))} ${l}">`;
+ return`<div class="esr" data-p="${id}"><span>${esc(nm(id))}</span>${f('g',r.g,'goals')}${f('a',r.a,'assists')}${f('min',mi,'minutes')}${f('rt',rt,'rating')}</div>`}
+function vEdit(){const m=S.matches.find(x=>x.id===es);if(!m)return'';const l=m.lineup;
+ const ids=[...new Set([...(l?[...l.xi,...(l.subs||[]).map(x=>x.in)]:[]),...m.players.map(r=>r.id),...Object.keys(m.ratings||{}),...Object.keys(m.mins||{})].filter(Boolean))];
+ const rest=[...new Set([...S.players.map(p=>p.id),...(l?l.bench:[])])].filter(i=>!ids.includes(i));
+ return`<div class="ov"><div class="sheet"><div class="sh"><b style="font-size:18px">Edit stats</b><span class="dim">${esc(mtitle(m))}</span><button data-a="esx" aria-label="Close">✕</button></div>
+ <div class="esr dim"><span>Player</span><b>G</b><b>A</b><b>Min</b><b>Rating</b></div><div id="eslist">${ids.map(i=>esRow(m,i)).join('')}</div>
+ <select id="esadd"><option value="">+ Add a player</option>${rest.map(i=>`<option value="${i}">${esc(nm(i))}</option>`).join('')}</select>
+ <button class="pri" data-a="essave" style="width:100%;margin-top:10px">Save changes</button></div></div>`}
+function saveStats(){const m=S.matches.find(x=>x.id===es);if(!m){es=null;render();return}
+ const before=matchMins(m),auto=m.lineup?playedMins(m.lineup,m.lineup.subs,esT(m)):{},list=[];
+ for(const el of document.querySelectorAll('#eslist .esr')){const id=el.dataset.p,v=k=>el.querySelector(`[data-k=${k}]`).value.trim().replace(',','.');
+  const g=+v('g'),a=+v('a'),mi=v('min')===''?null:+v('min'),rt=v('rt')===''?null:+v('rt'),int=(n,x)=>Number.isInteger(n)&&n>=0&&n<=x;
+  if(!int(g,30)||!int(a,30)||(mi!=null&&!int(mi,esT(m)))||(rt!=null&&!(rt>=0&&rt<=10))){toast('Check the numbers for '+nm(id));return}
+  list.push({id,g,a,mi,rt})}
+ const b=S.batches.find(x=>x.src==='match'&&(m.bid?x.id===m.bid:(x.tid===m.tid&&x.date===m.date)));
+ for(const{id,g,a,mi,rt}of list){const i=m.players.findIndex(r=>r.id===id),old=m.players[i]||{g:0,a:0},changed=old.g!==g||old.a!==a||(mi!=null&&before[id]!==mi);
+  if(g||a){const row={id,name:nm(id),g,a};if(i<0)m.players.push(row);else m.players[i]=row}else if(i>=0)m.players.splice(i,1);
+  m.mins=m.mins||{};if(mi==null||mi===auto[id])delete m.mins[id];else m.mins[id]=mi;
+  m.ratings=m.ratings||{};if(rt==null)delete m.ratings[id];else m.ratings[id]=Math.round(rt*10)/10;
+  if(b&&changed){const j=b.rows.findIndex(w=>w.p===id);
+   if(mi===0&&!g&&!a){if(j>=0)b.rows.splice(j,1)}
+   else{const w=j>=0?b.rows[j]:{p:id,app:1,motm:m.motm===id?1:0};Object.assign(w,{g,a,hat:g>=3?1:0});if(j<0)b.rows.push(w)}}}
+ es=null;save();render();toast('Match stats updated')}
+document.addEventListener('change',e=>{if(e.target.id!=='esadd'||!e.target.value)return;const m=S.matches.find(x=>x.id===es),o=e.target.selectedOptions[0];
+ if(m){$('#eslist').insertAdjacentHTML('beforeend',esRow(m,o.value));o.remove();e.target.value=''}});
+
 /* ---------- pitch drawing (match history + lineup editor) ---------- */
 const ICON={
  ball:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fff" stroke="#111" stroke-width="1.8"/><path d="M12 7l4.2 3-1.6 5h-5.2L7.8 10z" fill="#111"/><path d="M12 7V2.5M16.2 10l4.3-1.4M14.6 15l2.7 3.7M9.4 15l-2.7 3.7M7.8 10L3.5 8.6" stroke="#111" stroke-width="1.4" fill="none"/></svg>',
@@ -719,8 +752,8 @@ function vMatch(id){
  const m=S.matches.find(x=>x.id===id);if(!m){view='history';return vHistory()}
  if(m.lineup){
   const lin=m.lineup,st={};m.players.forEach(r=>st[r.id]=r);
-  const c={st,...subMaps(lin.subs),red:redMap(lin.subs),yel:lin.yel||{},min:playedMins(lin,lin.subs,m.et?120:90),motm:m.motm,rat:m.ratings||{},num:lin.nums||{},cap:lin.cap===undefined?null:lin.cap},inL=new Set([...lin.xi,...lin.bench]),extra=m.players.filter(r=>!inL.has(r.id)).map(r=>r.id);
-  let h=`<h2>${esc(mtitle(m))} <span class="chip">${esc(lin.formation)}</span></h2><div class="mu">${m.title?'Match #'+m.no+' · ':''}${fmt(m.date)}</div><div class="f" style="margin:10px 0"><button data-a="history" style="flex:1">← History</button><button data-a="mren" data-id="${m.id}" style="flex:1">✎ Rename</button><button data-a="cust" style="flex:1">🎨 Look</button></div><label class="etk"><input type="checkbox" data-a="met" data-id="${m.id}"${m.et?' checked':''}><span>Extra time</span></label>`+resBtn(m)+motmBtn(m)+rateBtn(m)+pitchHTML(lin,c);
+  const c={st,...subMaps(lin.subs),red:redMap(lin.subs),yel:lin.yel||{},min:matchMins(m),motm:m.motm,rat:m.ratings||{},num:lin.nums||{},cap:lin.cap===undefined?null:lin.cap},inL=new Set([...lin.xi,...lin.bench]),extra=m.players.filter(r=>!inL.has(r.id)).map(r=>r.id);
+  let h=`<h2>${esc(mtitle(m))} <span class="chip">${esc(lin.formation)}</span></h2><div class="mu">${m.title?'Match #'+m.no+' · ':''}${fmt(m.date)}</div><div class="f" style="margin:10px 0"><button data-a="history" style="flex:1">← History</button><button data-a="mren" data-id="${m.id}" style="flex:1">✎ Rename</button><button data-a="cust" style="flex:1">🎨 Look</button></div><label class="etk"><input type="checkbox" data-a="met" data-id="${m.id}"${m.et?' checked':''}><span>Extra time</span></label>`+resBtn(m)+editBtn(m)+motmBtn(m)+rateBtn(m)+pitchHTML(lin,c);
   /* bench: players who came on first, in the order they came on, then the unused bench */
   const came=[...(lin.subs||[])].filter(x=>x.in&&lin.bench.includes(x.in)).sort((x,y)=>(x.min==null?999:x.min)-(y.min==null?999:y.min)).map(x=>x.in).filter((v,i,a)=>a.indexOf(v)===i),
    bench=[...came,...lin.bench.filter(i=>!came.includes(i))];
@@ -731,7 +764,7 @@ function vMatch(id){
  const g=rows.reduce((s,r)=>s+r.g,0),a=rows.reduce((s,r)=>s+r.a,0),top=rows[0];
  let h=`<h2>${esc(mtitle(m))}</h2><div class="mu">${m.title?'Match #'+m.no+' · ':''}${fmt(m.date)}</div><div class="f" style="margin:10px 0"><button data-a="history" style="flex:1">← History</button><button data-a="mren" data-id="${m.id}" style="flex:1">✎ Rename</button><button data-a="cust" style="flex:1">🎨 Look</button></div><label class="etk"><input type="checkbox" data-a="met" data-id="${m.id}"${m.et?' checked':''}><span>Extra time</span></label>
  <div class="cards"><div class="card"><b style="color:var(--g)">${g}</b><span>Goals</span></div><div class="card"><b style="color:var(--a)">${a}</b><span>Assists</span></div><div class="card"><b>${rows.length}</b><span>Players involved</span></div></div>`;
- h+=resBtn(m)+motmBtn(m);
+ h+=resBtn(m)+editBtn(m)+motmBtn(m);
  if(top)h+=`<div class="mu" style="margin-bottom:6px">Top contributor: <b style="color:var(--tx)">${esc(top.name)}</b> (${top.g} G, ${top.a} A)</div>`;
  h+='<table><tr><th>#</th><th>Player</th><th>G</th><th>A</th><th>G+A</th></tr>';
  rows.forEach((r,i)=>{h+=`<tr><td class="rk">${i+1}</td><td>${esc(r.name)}</td><td class="g">${r.g}</td><td class="a">${r.a}</td><td><b>${r.g+r.a}</b></td></tr>`});
@@ -969,8 +1002,8 @@ function render(){
  if(vk!==lastView){lastView=vk;app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');countUp()}
  else app.classList.remove('enter');
  $('#nav').style.setProperty('--i',['live','board','stats','players'].indexOf(tab));
- const sheet=[!!modal,!!sm,!!mp,!!rt,!!rs,!!am].join();$('#modal').classList.toggle('still',sheet===render.sheet);render.sheet=sheet;
- $('#modal').innerHTML=(modal?vModal():'')+(sm?vSM():'')+(mp&&!rs?vMotm():'')+(rs?vRes():'')+(am&&tab==='stats'?vArc():'')+(rt?vRate():'')
+ const sheet=[!!modal,!!sm,!!mp,!!rt,!!rs,!!am,!!es].join();$('#modal').classList.toggle('still',sheet===render.sheet);render.sheet=sheet;
+ $('#modal').innerHTML=(modal?vModal():'')+(sm?vSM():'')+(mp&&!rs?vMotm():'')+(rs?vRes():'')+(am&&tab==='stats'?vArc():'')+(rt?vRate():'')+(es?vEdit():'')
 }
 
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1042,6 +1075,9 @@ document.addEventListener('click',e=>{
   case'cfimg':pimgfile.click();break;
   case'cfimgx':{const C=CF();C.pimg=null;C.pitch='dark';save();render();break}
   case'mren':renameMatch(id);break;
+  case'esopen':es=id;render();break;
+  case'esx':es=null;render();break;
+  case'essave':saveStats();break;
   case'et':startMatch();S.live.et=!S.live.et;save();render();break;
   case'met':{const m=S.matches.find(x=>x.id===id);if(m){if(m.et)delete m.et;else m.et=true;save();render()}break}
   case'pnum':setNum(id);break;
@@ -1083,7 +1119,7 @@ const isRt=q=>q.agg==='avg'&&/^(match )?ratings?$/i.test(q.name.trim()),shownM=(
 function matchAuto(tid,get){S.matches.forEach(m=>{
  const t=m.tid&&S.tours.find(t=>t.id===m.tid);
  if(tid==='all'?(m.tid?!t||arcOf(t.id)!==sx.arc:!!sx.arc):m.tid!==tid)return;
- if(m.lineup){const mins=playedMins(m.lineup,m.lineup.subs,m.et?120:90);for(const p in mins){const r=get(p);r.min=(r.min||0)+mins[p]}}
+ const mins=matchMins(m);for(const p in mins){const r=get(p);r.min=(r.min||0)+mins[p]}
  for(const p in m.ratings||{}){const r=get(p);r.rs=(r.rs||0)+m.ratings[p];r.rn=(r.rn||0)+1}})}
 const autoTxt=(r,k)=>k==='min'?r.min||0:!r.rn?'–':Math.round(r.rs/r.rn*10)===100?'10':(r.rs/r.rn).toFixed(1);
 function tAgg(tid){
