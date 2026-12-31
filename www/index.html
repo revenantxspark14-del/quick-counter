@@ -500,9 +500,14 @@ const board=m=>{const r=m.res;if(!r)return'';const us=['Man City',r.gf],th=[r.op
 /* ---------- export results of one competition: GW, opponent, result, MOTM, rating ---------- */
 let xc='';
 const xComps=()=>S.tours.filter(t=>S.matches.some(m=>m.tid===t.id));
+/* export uses the full name typed in Players; Aheyn always stays "Aheyn" */
+function xName(id){const p=S.players.find(q=>q.id===id),n=nm(id);return/^aheyn\b/i.test(n)?'Aheyn':p&&p.full||n}
+function setFull(id){const p=S.players.find(q=>q.id===id);if(!p)return;const n=prompt('Full name for '+p.name+' (used in exported results, leave empty to clear)',p.full||'');if(n===null)return;
+ const t=n.trim().replace(/\s+/g,' ').slice(0,60);if(t)p.full=t;else delete p.full;save();render()}
+const xStat=p=>[p.g?p.g+'G':'',p.a?p.a+'A':''].filter(Boolean).join(':');
 function xRows(tid){return[['GW','OPPONENT','RESULTS','MAN OF THE MATCH','R.'],...S.matches.filter(m=>m.tid===tid).sort((a,b)=>a.no-b.no).map((m,i)=>{
  const r=m.res,p=m.motm&&(m.players.find(x=>x.id===m.motm)||{g:0,a:0}),v=m.motm?(m.ratings||{})[m.motm]:null;
- return[i+1,r?r.opp||'':'',r?r.gf+'\u2013'+r.ga:'',p?nm(m.motm)+' '+p.g+'G:'+p.a+'A':'',v==null?'':v===10?'10':Number(v).toFixed(1)]})]}
+ return[i+1,r?r.opp||'':'',r?r.gf+'\u2013'+r.ga:'',p?[xName(m.motm),xStat(p)].filter(Boolean).join(' '):'',v==null?'':v===10?'10':Number(v).toFixed(1)]})]}
 function xBar(){const C=xComps();if(!C.length)return'';if(!C.some(t=>t.id===xc))xc=(C.find(t=>t.id===S.ltid)||C[C.length-1]).id;
  return`<div class="f" style="margin:8px 0"><select id="xcomp" aria-label="Competition to export">${C.map(t=>`<option value="${t.id}"${t.id===xc?' selected':''}>${esc(t.name)}</option>`).join('')}</select><button data-x="copy">Copy results</button><button data-x="csv">Export CSV</button></div>`}
 async function xExport(kind){const rows=xRows(xc);
@@ -511,7 +516,7 @@ async function xExport(kind){const rows=xRows(xc);
  const P=window.Capacitor&&window.Capacitor.Plugins;
  if(P&&P.Filesystem&&P.Share){try{const r=await P.Filesystem.writeFile({path:name,data:txt,directory:'CACHE',encoding:'utf8'});await P.Share.share({title:name,url:r.uri,dialogTitle:'Save results'})}catch(e){if(!/cancel/i.test(String(e&&e.message||e)))alert('Export failed: '+(e&&e.message||e))}return}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b)xExport(b.dataset.x)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='full')setFull(b.dataset.pid);else xExport(b.dataset.x)});
 document.addEventListener('change',e=>{if(e.target.id==='xcomp')xc=e.target.value});
 function vHistory(){
  let h='<h2>Match history</h2><button data-a="back" style="margin-bottom:10px">← Leaderboard</button>';
@@ -794,7 +799,7 @@ function vPlayers(){
  <h2>Bulk add players</h2><textarea id="bulk" placeholder="Paste one name per line"></textarea>
  <div class="p"><button data-a="bulk" style="width:100%;border-color:var(--g);color:var(--g)">Import</button></div>${bulkMsg?`<div class="msg">${esc(bulkMsg)}</div>`:''}
  <h2>Players (${S.players.length})</h2>`;
- for(const p of S.players)h+=`<div class="pr pp"><span>${p.cap?'<i class="cp">C</i>':''}${p.num?'<b class="pn">'+esc(p.num)+'</b> ':''}${esc(p.name)}</span><button data-a="edit" data-id="${p.id}">Edit</button><button class="d" data-a="del" data-id="${p.id}">Delete</button><div class="ps"><button class="ph" data-a="photo" data-id="${p.id}">${p.avatar?'Photo ✓':'Photo'}</button>${p.avatar?`<button class="ph" data-a="unphoto" data-id="${p.id}" aria-label="Remove photo">✕</button>`:''}<button class="ph${p.num?' on':''}" data-a="pnum" data-id="${p.id}">${p.num?'No. '+esc(p.num):'Shirt no.'}</button><button class="ph${p.cap?' on':''}" data-a="pcap" data-id="${p.id}" aria-label="Captain">C</button></div></div>`;
+ for(const p of S.players)h+=`<div class="pr pp"><span>${p.cap?'<i class="cp">C</i>':''}${p.num?'<b class="pn">'+esc(p.num)+'</b> ':''}${esc(p.name)}</span><button data-a="edit" data-id="${p.id}">Edit</button><button class="d" data-a="del" data-id="${p.id}">Delete</button><div class="ps"><button class="ph" data-x="full" data-pid="${p.id}">${p.full?'Full: '+esc(p.full):'Full name'}</button><button class="ph" data-a="photo" data-id="${p.id}">${p.avatar?'Photo ✓':'Photo'}</button>${p.avatar?`<button class="ph" data-a="unphoto" data-id="${p.id}" aria-label="Remove photo">✕</button>`:''}<button class="ph${p.num?' on':''}" data-a="pnum" data-id="${p.id}">${p.num?'No. '+esc(p.num):'Shirt no.'}</button><button class="ph${p.cap?' on':''}" data-a="pcap" data-id="${p.id}" aria-label="Captain">C</button></div></div>`;
  h+=`<h2>Backup</h2><div class="mu" style="margin-bottom:8px;font-size:12.5px">${esc(bakMsg||'Data is saved on this device.')}</div><div class="f"><button data-a="export" style="flex:1">Export JSON</button><button data-a="import" style="flex:1">Import JSON</button></div><input type="file" id="file" accept="application/json,.json" hidden>`;
  return h
 }
