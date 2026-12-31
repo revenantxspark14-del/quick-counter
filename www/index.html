@@ -506,7 +506,7 @@ function xRows(tid){return[['GW','OPPONENT','RESULTS','MAN OF THE MATCH','R.'],.
 function xBar(){const C=xComps();if(!C.length)return'';if(!C.some(t=>t.id===xc))xc=(C.find(t=>t.id===S.ltid)||C[C.length-1]).id;
  return`<div class="f" style="margin:8px 0"><select id="xcomp" aria-label="Competition to export">${C.map(t=>`<option value="${t.id}"${t.id===xc?' selected':''}>${esc(t.name)}</option>`).join('')}</select><button data-x="copy">Copy results</button><button data-x="csv">Export CSV</button></div>`}
 async function xExport(kind){const rows=xRows(xc);
- if(kind==='copy'){const t=document.createElement('textarea');t.value=rows.map(r=>r.join('\t')).join('\n');document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();toast(ok?(rows.length-1)+' results copied':'Could not copy');return}
+ if(kind==='copy'){const t=document.createElement('textarea');t.value=rows.slice(1).map(r=>[r[0],r[1],'',r[2],'','',r[3],'',r[4]].join('\t')).join('\n');document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();toast(ok?(rows.length-1)+' results copied':'Could not copy');return}
  const txt='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n'),name='results-'+S.tours.find(t=>t.id===xc).name.replace(/[^\w-]+/g,'-')+'.csv';
  const P=window.Capacitor&&window.Capacitor.Plugins;
  if(P&&P.Filesystem&&P.Share){try{const r=await P.Filesystem.writeFile({path:name,data:txt,directory:'CACHE',encoding:'utf8'});await P.Share.share({title:name,url:r.uri,dialogTitle:'Save results'})}catch(e){if(!/cancel/i.test(String(e&&e.message||e)))alert('Export failed: '+(e&&e.message||e))}return}
