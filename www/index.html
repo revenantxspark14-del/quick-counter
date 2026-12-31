@@ -507,7 +507,7 @@ function setFull(id){const p=S.players.find(q=>q.id===id);if(!p)return;const n=p
 const xStat=p=>[p.g?p.g+'G':'',p.a?p.a+'A':''].filter(Boolean).join(':');
 function xRows(tid){return[['GW','OPPONENT','RESULTS','MAN OF THE MATCH','R.'],...S.matches.filter(m=>m.tid===tid).sort((a,b)=>a.no-b.no).map((m,i)=>{
  const r=m.res,p=m.motm&&(m.players.find(x=>x.id===m.motm)||{g:0,a:0}),v=m.motm?(m.ratings||{})[m.motm]:null;
- return[i+1,r?r.opp||'':'',r?r.gf+'\u2013'+r.ga:'',p?[xName(m.motm),xStat(p)].filter(Boolean).join(' '):'',v==null?'':v===10?'10':Number(v).toFixed(1)]})]}
+ return[i+1,r?r.opp||'':'',r?r.gf+'-'+r.ga:'',p?[xName(m.motm),xStat(p)].filter(Boolean).join(' '):'',v==null?'':v===10?'10':Number(v).toFixed(1)]})]}
 function xBar(){const C=xComps();if(!C.length)return'';if(!C.some(t=>t.id===xc))xc=(C.find(t=>t.id===S.ltid)||C[C.length-1]).id;
  return`<div class="f" style="margin:8px 0"><select id="xcomp" aria-label="Competition to export">${C.map(t=>`<option value="${t.id}"${t.id===xc?' selected':''}>${esc(t.name)}</option>`).join('')}</select><button data-x="copy">Copy results</button><button data-x="csv">Export CSV</button></div>`}
 async function xExport(kind){const rows=xRows(xc);
